@@ -294,15 +294,15 @@
   #routeMapSvg { width: 100%; height: 100%; overflow: visible; }
 
   .hud-bottom-dock {
-    position: absolute; left: 0; right: 0; bottom: 22px; max-height: 78px;
+    position: absolute; left: 0; right: 0; bottom: 22px;
     background: #0b0f13; border-top: 2px solid var(--team-color);
-    padding: 5px 10px; display: flex; flex-wrap: nowrap;
-    align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 6px 10px;
     pointer-events: auto;
   }
   .dock-runner {
     display: flex; align-items: center; gap: 8px;
-    width: 270px; min-width: 270px; max-width: 270px; flex: 0 0 270px; overflow: hidden;
+    flex: 1 1 210px; min-width: 190px; overflow: hidden;
   }
   .rc-color { width: 6px; height: 40px; flex-shrink: 0; }
   .rc-info { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; }
@@ -313,14 +313,20 @@
   .rc-pace-val { font-size: 15px; font-weight: 900; line-height: 1; }
   .rc-pace-lbl { font-size: 9px; color: var(--text-dim); margin-top: 2px; }
 
-  .dock-stamina { display: flex; align-items: center; gap: 5px; width: 155px; min-width: 155px; flex: 0 0 155px; }
+  .dock-stamina {
+    display: flex; align-items: center; gap: 5px;
+    flex: 0 0 135px; min-width: 120px;
+  }
   .bar-wrap { flex: 1; height: 8px; background: #222c36; }
   .bar-fill { height: 100%; background: var(--accent-green); width: 100%; }
   .hr-badge { font-size: 10px; font-weight: 900; padding: 1px 4px; background: #222c36; min-width: 24px; text-align: center; }
   .draft-badge { font-size: 9px; font-weight: 900; padding: 1px 4px; background: var(--accent-blue); color: #fff; display: none; }
   .draft-badge.active { display: inline-block; }
 
-  .dock-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .dock-controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    flex: 1 1 auto; justify-content: flex-end;
+  }
   .control-row { display: flex; gap: 2px; }
   .btn-pace { background: #1c252e; color: #cbd2d9; padding: 6px 8px; font-size: 11px; font-weight: 900; white-space: nowrap; }
   .btn-pace.active { background: #fff; color: #0b0f13; }
@@ -381,13 +387,14 @@
     .st-row { height: 18px; font-size: 9px; }
     #rankUpBadge, #waterToast { right: 146px; font-size: 10px; padding: 4px 7px; }
     #routeMapOverlay { top: 106px; left: 8px; transform: none; width: 210px; height: 54px; }
-    .hud-bottom-dock { flex-wrap: wrap; max-height: 86px; padding: 4px 6px; gap: 4px; }
-    .dock-runner { width: 190px; min-width: 190px; max-width: 190px; flex: 0 0 190px; }
-    .dock-stamina { width: 112px; min-width: 112px; flex: 0 0 112px; }
+    .hud-bottom-dock { padding: 5px 6px; gap: 4px; }
+    .dock-runner { flex: 1 1 55%; min-width: 0; }
+    .dock-stamina { flex: 1 1 40%; min-width: 0; }
+    .dock-controls { width: 100%; justify-content: space-between; }
     .rc-name { font-size: 13px; }
     .rc-pace-val { font-size: 14px; }
-    .btn-pace { padding: 5px 6px; font-size: 10px; }
-    .btn-shout, .btn-gel { padding: 5px 5px; font-size: 9px; }
+    .btn-pace { padding: 5px 8px; font-size: 10px; }
+    .btn-shout, .btn-gel { padding: 5px 6px; font-size: 9px; }
     .shout-label { display: none; }
   }
 </style>
