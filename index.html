@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>第103回 箱根駅伝 監督模擬 (2027)</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: rgba(16, 20, 29, 0.88);
+    --line: rgba(255, 255, 255, 0.14);
+    --text: #f3f6fb;
+    --muted: #9aa6b8;
+    --accent: #f5b700;
+    --danger: #ef4444;
+    --ok: #22c55e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Hiragino Sans", sans-serif;
+    overflow: hidden;
+  }
+  #app { position: relative; width: 100%; height: 100%; }
+  canvas#game { display: block; width: 100%; height: 100%; }
+
+  /* Top Broadcast HUD */
+  .hud-top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 8px; pointer-events: none; z-index: 10;
+  }
+  .hud-card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; backdrop-filter: blur(8px);
+    pointer-events: auto;
+  }
+  .hud-left { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
+  .hud-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .badge-open {
+    display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    background: rgba(245, 183, 0, 0.2); color: #ffd447; border: 1px solid rgba(245, 183, 0, 0.5);
+  }
+  .btn-mini {
+    background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer;
+  }
+  .btn-mini:hover { background: rgba(255,255,255,0.16); }
+
+  /* Route-only Map Overlay (No Box / Transparent) */
+  #route-map {
+    position: absolute; top: 12px; right: 12px;
+    width: 230px; height: 155px;
+    pointer-events: none; z-index: 9; overflow: visible;
+  }
+  #route-map text {
+    font-size: 9px; fill: rgba(243,246,251,0.88);
+    paint-order: stroke; stroke: rgba(11,14,20,0.9); stroke-width: 2.5px;
+    font-weight: 600;
+  }
+
+  /* Tuning Drawer (Collapsed by Default) */
+  #tuning-drawer {
+    position: absolute; top: 108px; left: 10px; width: 256px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; z-index: 20; display: none; font-size: 12px;
+  }
+  #tuning-drawer.open { display: block; }
+  .t-row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; gap: 8px; }
+  .t-row input[type="range"] { width: 120px; }
+  .t-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+  /* Bottom Control Dock (Fixed Widths, Never Shifts) */
+  .dock {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; display: grid;
+    grid-template-columns: 200px 175px 1fr auto;
+    align-items: center; gap: 12px; z-index: 15;
+  }
+  .dock-runner { width: 200px; overflow: hidden; }
+  .dock-runner .name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock-runner .shoe { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-pace-box { width: 175px; display: flex; gap: 4px; }
+  .pace-btn {
+    flex: 1; padding: 7px 4px; border-radius: 7px; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 11px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .pace-btn.active { background: var(--accent); color: #111; font-weight: 800; border-color: var(--accent); }
+  .dock-stamina { min-width: 110px; }
+  .bar-bg { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .bar-fill { height: 100%; width: 100%; background: var(--ok); transition: width 0.12s linear; }
+  .dock-actions { display: flex; gap: 6px; align-items: center; }
+  .act-btn {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.09); color: var(--text); font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Banners & Modals */
+  #banner {
+    position: absolute; top: 34%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(11,14,20,0.92); border: 1px solid var(--accent);
+    color: var(--accent); padding: 12px 24px; border-radius: 12px;
+    font-size: 20px; font-weight: 800; letter-spacing: 1px;
+    display: none; z-index: 30; text-align: center;
+  }
+  #start-modal, #results-modal {
+    position: absolute; inset: 0; background: rgba(8,11,17,0.92);
+    display: flex; align-items: center; justify-content: center; z-index: 40; padding: 16px;
+  }
+  #results-modal { display: none; }
+  .modal-card {
+    width: min(760px, 100%); max-height: 88vh; overflow: auto;
+    background: #121722; border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+  .team-pick {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04); color: var(--text); text-align: left; cursor: pointer; font-size: 12px;
+  }
+  .team-pick.selected { border-color: var(--accent); background: rgba(245,183,0,0.16); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; font-variant-numeric: tabular-nums; }
+  .btn-primary {
+    background: var(--accent); color: #111; border: none; border-radius: 8px;
+    padding: 10px 18px; font-weight: 800; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- Minimal Transparent Route-Only Map (No Box) -->
+  <svg id="route-map" viewBox="0 0 230 155" aria-label="箱根駅伝路線圖">
+    <!-- Authentic coastal/mountain bend path: 大手町 -> 鶴見 -> 戸塚 -> 平塚 -> 小田原 -> 蘆之湖 -> 大手町 -->
+    <path d="M 196 28 C 192 46, 182 58, 173 70 C 163 82, 150 93, 134 103 C 115 114, 92 121, 70 124 C 52 126, 36 121, 24 111"
+          fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" stroke-linecap="round" />
+    <path d="M 24 111 C 38 117, 55 121, 74 118 C 96 115, 118 107, 137 96 C 154 86, 169 73, 181 56 C 189 44, 194 36, 196 28"
+          fill="none" stroke="rgba(245,183,0,0.38)" stroke-width="1.5" stroke-dasharray="3 3" />
+    <circle cx="196" cy="28" r="3.5" fill="#f5b700" />
+    <circle cx="24" cy="111" r="4" fill="#38bdf8" />
+    <text x="202" y="24">大手町(1/10区)</text>
+    <text x="176" y="75">鶴見(2/9区)</text>
+    <text x="142" y="108">戸塚(3/8区)</text>
+    <text x="92" y="133">平塚(4/7区)</text>
+    <text x="42" y="137">小田原(5/6区)</text>
+    <text x="6" y="101">蘆之湖</text>
+    <circle id="map-player-dot" cx="196" cy="28" r="4.8" fill="#22c55e" stroke="#0b0e14" stroke-width="1.4" />
+    <circle id="map-ai1-dot" cx="196" cy="28" r="3.6" fill="#f5b700" />
+    <circle id="map-ai2-dot" cx="196" cy="28" r="3.6" fill="#ef4444" />
+  </svg>
+
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="hud-card">
+        <div class="hud-row">
+          <span id="hud-leg" class="num">1区</span>
+          <span id="hud-dist" class="num">0.0 / 217.1 km</span>
+          <span id="hud-clock" class="num">00:00:00</span>
+          <span id="hud-open-tag"></span>
+        </div>
+        <div class="hud-row" style="margin-top:4px; justify-content:space-between;">
+          <span id="hud-rank" class="num">順位 --/21</span>
+          <span id="hud-gap" class="num" style="color:var(--muted);">差 --</span>
+          <span id="hud-pace" class="num" style="color:var(--accent);">2:50/km</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-mini" id="btn-tuning">調參</button>
+        <button class="btn-mini" id="btn-speed">1x</button>
+        <button class="btn-mini" id="btn-pause">暫停</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tuning-drawer">
+    <div style="font-weight:700; margin-bottom:4px;">即時調參（跑姿 / 跑鞋）</div>
+    <div class="t-row"><span>前傾角</span><input type="range" id="t-lean" min="0.05" max="0.35" step="0.01" value="0.18"></div>
+    <div class="t-row"><span>上下起伏</span><input type="range" id="t-bounce" min="0" max="12" step="0.5" value="5.5"></div>
+    <div class="t-row"><span>後撩高度</span><input type="range" id="t-kick" min="0.4" max="1.4" step="0.05" value="0.95"></div>
+    <div class="t-row"><span>擺臂幅度</span><input type="range" id="t-arm" min="0.4" max="1.4" step="0.05" value="0.9"></div>
+    <div class="t-row"><span>鞋長縮放</span><input type="range" id="t-shoescale" min="0.7" max="1.35" step="0.02" value="1.0"></div>
+    <div class="t-row"><span>厚底高度</span><input type="range" id="t-stack" min="0.6" max="1.5" step="0.05" value="1.0"></div>
+    <div class="t-row"><span>上翹角度</span><input type="range" id="t-rocker" min="0" max="0.45" step="0.02" value="0.18"></div>
+    <div class="t-actions">
+      <button class="btn-mini" id="t-reset">重置預設</button>
+      <button class="btn-mini" id="t-copy">複製數值</button>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+
+  <div class="dock">
+    <div class="dock-runner">
+      <div class="name" id="dock-runner-name">1区 選手</div>
+      <div class="shoe" id="dock-shoe-name">Alphafly 3 EKIDEN</div>
+    </div>
+    <div class="rc-pace-box">
+      <button class="pace-btn" data-mode="conservative">保守 2:55</button>
+      <button class="pace-btn active" data-mode="cruise">巡航 2:48</button>
+      <button class="pace-btn" data-mode="sprint">衝刺 2:40</button>
+    </div>
+    <div class="dock-stamina">
+      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+        <span>體力</span><span id="stamina-val" class="num">100%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="stamina-bar"></div></div>
+    </div>
+    <div class="dock-actions">
+      <button class="act-btn" id="btn-gel">補膠 <span id="gel-cnt">3</span>/3</button>
+      <button class="act-btn" id="btn-cheer">喊話 <span id="cheer-cnt">5</span>/5</button>
+    </div>
+  </div>
+
+  <div id="start-modal">
+    <div class="modal-card">
+      <h2 style="margin:0 0 6px;">第103回 箱根駅伝 監督模擬 (2027)</h2>
+      <div style="font-size:13px; color:var(--muted);">選擇參賽隊伍（AI 具備隱藏體力條、跟跑省體力與後程加速智力）</div>
+      <div class="team-grid" id="team-grid"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn-primary" id="btn-start">出發（大手町）</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results-modal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">第103回 箱根駅伝 確定成績</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-mini" id="btn-retry-same">同隊重開</button>
+          <button class="btn-primary" id="btn-reselect">重選隊伍</button>
+        </div>
+      </div>
+      <div id="result-summary" style="margin-top:10px; font-size:15px; font-weight:700; color:var(--accent);"></div>
+      <table>
+        <thead>
+          <tr><th>順位</th><th>大学名</th><th>往路</th><th>復路</th><th>総合タイム</th><th>区分</th></tr>
+        </thead>
+        <tbody id="results-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const RECORD_SEC = 10 * 3600 + 37 * 60 + 34; // 10:37:34
+  const LEG_KM = [21.3, 23.1, 21.4, 20.9, 20.8, 20.8, 21.3, 21.4, 23.1, 23.0];
+  const TOTAL_KM = LEG_KM.reduce((a, b) => a + b, 0);
+  const LEG_CUM_KM = LEG_KM.reduce((acc, km, i) => {
+    acc.push((i ? acc[i - 1] : 0) + km);
+    return acc;
+  }, []);
+
+  const SHOES = [
+    { name: "Alphafly 3 EKIDEN", upper: "#f8fafc", sole: "#ff5a36" },
+    { name: "Metaspeed Sky Paris", upper: "#fef08a", sole: "#ef4444" },
+    { name: "Adios Pro 4", upper: "#111827", sole: "#f43f5e" },
+    { name: "Vaporfly 3 Prototype", upper: "#e2e8f0", sole: "#06b6d4" },
+    { name: "Cloudboom Echo 3", upper: "#f1f5f9", sole: "#84cc16" },
+  ];
+
+  const TEAMS_DATA = [
+    ["青山學院大", "#009a66", 99, true],
+    ["中央大", "#c8102e", 97, true],
+    ["國學院大", "#5b2c82", 96, true],
+    ["早稻田大", "#8b1d24", 95, true],
+    ["駒澤大", "#1b4d3e", 95, true],
+    ["創價大", "#0033a0", 93, true],
+    ["城西大", "#eab308", 92, true],
+    ["東京國際大", "#1d4ed8", 91, true],
+    ["東洋大", "#f97316", 91, true],
+    ["帝京大", "#dc2626", 90, true],
+    ["順天堂大", "#991b1b", 92, false],
+    ["法政大", "#ec4899", 89, false],
+    ["神奈川大", "#0284c7", 88, false],
+    ["日本大", "#2563eb", 87, false],
+    ["拓殖大", "#16a34a", 86, false],
+    ["東海大", "#0ea5e9", 88, false],
+    ["明治大", "#7c2d12", 87, false],
+    ["國士舘大", "#b91c1c", 86, false],
+    ["專修大", "#0f766e", 85, false],
+    ["山梨學院大", "#4338ca", 85, false],
+    ["關東學生連合", "#64748b", 85, false, true],
+  ];
+
+  const tuning = {
+    lean: 0.18, bounce: 5.5, kick: 0.95, arm: 0.9,
+    shoeScale: 1.0, stack: 1.0, rocker: 0.18
+  };
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let teams = [];
+  let playerIdx = 0;
+  let running = false, paused = false, speedMult = 1;
+  let raceTimeSec = 0;
+  let currentLeg = 0;
+  let legStartTimeSec = 0;
+  let waterTriggered = [false, false]; // 45%, 75%
+  let paceMode = "cruise";
+  let gelsLeft = 3, cheersLeft = 5, cheerTimer = 0;
+  let transitionTimer = 0;
+  let toriiWorldX = 1600;
+  let finished = false;
+
+  const PACE_MPS = {
+    conservative: 1000 / 175, // ~2:55/km
+    cruise: 1000 / 168,       // ~2:48/km
+    sprint: 1000 / 160        // ~2:40/km
+  };
+
+  function createTeams() {
+    return TEAMS_DATA.map(([name, color, rating, seeded, isOpen], idx) => {
+      const seed = ((idx + 1) * 7919) % 1000 / 1000;
+      return {
+        idx, name, color, rating, seeded, isOpen: !!isOpen,
+        distKm: 0,
+        stamina: 100, // hidden AI stamina + player stamina
+        aiSurgeTimer: 0,
+        aiGelCd: 0,
+        aiWaterFlags: [false, false],
+        aiDrafting: false,
+        legTimes: new Array(10).fill(0),
+        legStartSec: 0,
+        outboundSec: 0,
+        returnSec: 0,
+        totalSec: 0,
+        finished: false,
+        shoe: SHOES[idx % SHOES.length],
+        screenX: 0,
+        phase: seed * Math.PI * 2
+      };
+    });
+  }
+
+  function buildStartModal() {
+    const grid = document.getElementById("team-grid");
+    grid.innerHTML = "";
+    TEAMS_DATA.forEach(([name, color, rating, , isOpen], idx) => {
+      const btn = document.createElement("button");
+      btn.className = "team-pick" + (idx === playerIdx ? " selected" : "");
+      btn.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${color};margin-right:6px;"></span>${name} ${isOpen ? '<span class="badge-open">オープン</span>' : `<span style="color:var(--muted);float:right;">${rating}</span>`}`;
+      btn.onclick = () => {
+        playerIdx = idx;
+        grid.querySelectorAll(".team-pick").forEach((el, i) => el.classList.toggle("selected", i === idx));
+      };
+      grid.appendChild(btn);
+    });
+  }
+  buildStartModal();
+
+  function showBanner(text, ms = 2200) {
+    const el = document.getElementById("banner");
+    el.textContent = text;
+    el.style.display = "block";
+    clearTimeout(showBanner._t);
+    showBanner._t = setTimeout(() => { el.style.display = "none"; }, ms);
+  }
+
+  function startRace() {
+    teams = createTeams();
+    raceTimeSec = 0; currentLeg = 0; legStartTimeSec = 0;
+    waterTriggered = [false, false];
+    gelsLeft = 3; cheersLeft = 5; cheerTimer = 0;
+    transitionTimer = 0; finished = false; paused = false;
+    toriiWorldX = W * 1.25;
+    document.getElementById("start-modal").style.display = "none";
+    document.getElementById("results-modal").style.display = "none";
+    running = true;
+    showBanner("大手町 スタート！", 2000);
+  }
+
+  function fmtHMS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`;
+  }
+
+  function getLegGradeFactor(leg, legProgress) {
+    if (leg === 4) return legProgress > 0.45 ? 0.91 : 0.96; // 5区箱根山爬坡
+    if (leg === 5) return legProgress < 0.55 ? 1.07 : 1.01; // 6区山下り
+    if (leg === 1) return (legProgress > 0.35 && legProgress < 0.7) ? 0.96 : 1.0; // 2区権太坂
+    return 1.0;
+  }
+
+  function stepPlayer(dt) {
+    const p = teams[playerIdx];
+    const legStart = currentLeg ? LEG_CUM_KM[currentLeg - 1] : 0;
+    const legLen = LEG_KM[currentLeg];
+    const prog = Math.max(0, Math.min(1, (p.distKm - legStart) / legLen));
+
+    // Auto water stations at 45% and 75% (+18%)
+    if (!waterTriggered[0] && prog >= 0.45) {
+      waterTriggered[0] = true;
+      p.stamina = Math.min(100, p.stamina + 18);
+    }
+    if (!waterTriggered[1] && prog >= 0.75) {
+      waterTriggered[1] = true;
+      p.stamina = Math.min(100, p.stamina + 18);
+    }
+
+    if (cheerTimer > 0) cheerTimer = Math.max(0, cheerTimer - dt);
+
+    // Drafting check against nearby pack
+    const nearPack = teams.some((t, i) => i !== playerIdx && Math.abs(t.distKm - p.distKm) < 0.08);
+
+    let speedMps = PACE_MPS[paceMode];
+    let drain = paceMode === "sprint" ? 2.4 : paceMode === "cruise" ? 1.15 : 0.55;
+    if (nearPack) drain *= 0.75;
+    if (cheerTimer > 0) { speedMps *= 1.06; drain *= 0.8; }
+    if (p.stamina < 12) speedMps *= 0.86;
+
+    speedMps *= getLegGradeFactor(currentLeg, prog);
+    p.stamina = Math.max(0, p.stamina - drain * dt);
+    p.distKm = Math.min(TOTAL_KM, p.distKm + (speedMps * dt) / 1000);
+  }
+
+  function stepAI(dt) {
+    // Target top contenders around 10:37-10:46 with tactical stamina & late surges
+    const sortedDist = teams.map(t => t.distKm).sort((a, b) => b - a);
+    const leadDist = sortedDist[0] || 0;
+
+    for (let i = 0; i < teams.length; i++) {
+      if (i === playerIdx) continue;
+      const t = teams[i];
+      if (t.finished) continue;
+
+      const leg = Math.min(9, Math.max(0, LEG_CUM_KM.findIndex(c => t.distKm < c)));
+      const legStart = leg ? LEG_CUM_KM[leg - 1] : 0;
+      const legLen = LEG_KM[leg];
+      const prog = Math.max(0, Math.min(1, (t.distKm - legStart) / legLen));
+
+      // AI hidden water stations at 45% & 75%
+      if (!t.aiWaterFlags[0] && prog >= 0.45) { t.aiWaterFlags[0] = true; t.stamina = Math.min(100, t.stamina + 18); }
+      if (!t.aiWaterFlags[1] && prog >= 0.75) { t.aiWaterFlags[1] = true; t.stamina = Math.min(100, t.stamina + 18); }
+      if (t.aiGelCd > 0) t.aiGelCd = Math.max(0, t.aiGelCd - dt);
+      if (t.aiSurgeTimer > 0) t.aiSurgeTimer = Math.max(0, t.aiSurgeTimer - dt);
+
+      // Drafting detection
+      t.aiDrafting = teams.some((o, j) => j !== i && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.09);
+
+      // Tactical AI intelligence: conserve mid-leg, surge in late leg or when chasing top pack
+      const gapToLead = leadDist - t.distKm;
+      const lateLegPush = prog > 0.68 && t.stamina > 28;
+      const chasePush = gapToLead > 0.25 && gapToLead < 2.2 && t.stamina > 35;
+
+      if ((lateLegPush || chasePush) && t.aiSurgeTimer <= 0 && (t.idx % 3 === 0 || prog > 0.78)) {
+        t.aiSurgeTimer = 18 + (t.idx % 7) * 2.5;
+      }
+      if (t.stamina < 24 && t.aiGelCd <= 0 && leg >= 1) {
+        t.stamina = Math.min(100, t.stamina + 26);
+        t.aiGelCd = 900;
+      }
+
+      // Base rating pace calibrated to realistic 10:37-10:48 top pack
+      const ratingFactor = 0.998 + (t.rating - 85) * 0.0056;
+      const seedJitter = 0.995 + ((t.idx * 37) % 11) * 0.001;
+      let speedMps = (1000 / 173.8) * ratingFactor * seedJitter;
+
+      if (t.aiDrafting && !lateLegPush) speedMps *= 1.015;
+      if (t.aiSurgeTimer > 0) speedMps *= 1.055;
+      if (t.stamina < 14) speedMps *= 0.87;
+
+      // Specialty bonuses on 2区, 5区, 6区
+      if (t.seeded && (leg === 1 || leg === 4 || leg === 5)) speedMps *= 1.022;
+      speedMps *= getLegGradeFactor(leg, prog);
+
+      let drain = t.aiSurgeTimer > 0 ? 1.75 : 1.05;
+      if (t.aiDrafting) drain *= 0.76;
+      t.stamina = Math.max(0, t.stamina - drain * dt);
+
+      const prevLeg = leg;
+      t.distKm = Math.min(TOTAL_KM, t.distKm + (speedMps * dt) / 1000);
+
+      // Record completed leg splits independently
+      for (let l = prevLeg; l < 10; l++) {
+        if (t.distKm >= LEG_CUM_KM[l] && t.legTimes[l] === 0) {
+          const split = Math.max(2800, raceTimeSec - t.legStartSec);
+          t.legTimes[l] = split;
+          t.legStartSec = raceTimeSec;
+          if (l < 5) t.outboundSec += split;
+          else t.returnSec += split;
+          t.totalSec = t.outboundSec + t.returnSec;
+          if (l === 9) t.finished = true;
+        }
+      }
+    }
+  }
+
+  function checkPlayerLegTransition() {
+    const p = teams[playerIdx];
+    if (currentLeg < 9 && p.distKm >= LEG_CUM_KM[currentLeg]) {
+      const split = Math.max(2800, raceTimeSec - legStartTimeSec);
+      p.legTimes[currentLeg] = split;
+      if (currentLeg < 5) p.outboundSec += split;
+      else p.returnSec += split;
+      p.totalSec = p.outboundSec + p.returnSec;
+      p.legStartSec = raceTimeSec;
+
+      currentLeg++;
+      legStartTimeSec = raceTimeSec;
+      waterTriggered = [false, false];
+      transitionTimer = 2.4;
+
+      if (currentLeg === 5) {
+        // 5区 -> 6区: 往路ゴール / 復路スタート（出發，不是接力帶交接）
+        showBanner("往路ゴール！芦ノ湖 → 復路スタート（出發）", 3200);
+      } else {
+        showBanner(`${currentLeg + 1}区 タスキリレー`, 2000);
+      }
+    }
+
+    if (!finished && p.distKm >= TOTAL_KM) {
+      const split = Math.max(2800, raceTimeSec - legStartTimeSec);
+      p.legTimes[9] = split;
+      p.returnSec += split;
+      p.totalSec = p.outboundSec + p.returnSec;
+      p.finished = true;
+      finished = true;
+      running = false;
+      openResults();
+    }
+  }
+
+  function openResults() {
+    const p = teams[playerIdx];
+    // Finalize any remaining AI splits smoothly from current live gap
+    const ranked = [...teams].sort((a, b) => {
+      if (a.finished && b.finished) return a.totalSec - b.totalSec;
+      return b.distKm - a.distKm;
+    });
+    ranked.forEach((t, idx) => {
+      if (!t.finished) {
+        const gapSec = (p.distKm - t.distKm) / 4.8;
+        t.totalSec = Math.max(p.totalSec + 1, p.totalSec + gapSec);
+        if (t.outboundSec === 0) t.outboundSec = Math.round(t.totalSec * 0.503);
+        t.returnSec = Math.max(1, Math.round(t.totalSec - t.outboundSec));
+      }
+      t.rank = idx + 1;
+    });
+
+    const pRank = ranked.findIndex(t => t.idx === playerIdx) + 1;
+    const newRec = p.totalSec < RECORD_SEC ? " ★ 大会新記録!" : "";
+    const openNote = p.isOpen ? "（オープン参加・シード対象外）" : "（シード権）";
+    document.getElementById("result-summary").textContent =
+      `${p.name} 第${pRank}位${openNote}${newRec} — 総合 ${fmtHMS(p.totalSec)}`;
+
+    const tbody = document.getElementById("results-tbody");
+    tbody.innerHTML = ranked.map(t => {
+      const tag = t.isOpen ? '<span class="badge-open">オープン</span>' : (t.rank <= 10 ? 'シード' : '');
+      return `<tr>
+        <td>${t.rank}</td>
+        <td><span style="display:inline-block;width:8px;height:8px;background:${t.color};margin-right:6px;"></span>${t.name}</td>
+        <td>${fmtHMS(t.outboundSec)}</td>
+        <td>${fmtHMS(t.returnSec)}</td>
+        <td>${fmtHMS(t.totalSec)}</td>
+        <td>${tag}</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("results-modal").style.display = "flex";
+  }
+
+  function drawRunner(t, x, y, isPlayer) {
+    const legCycle = (raceTimeSec * 4.4 + t.phase) % (Math.PI * 2);
+    const bounce = Math.abs(Math.sin(legCycle)) * tuning.bounce;
+    const lean = tuning.lean;
+    const kick = Math.sin(legCycle) * tuning.kick;
+    const arm = Math.cos(legCycle) * tuning.arm;
+
+    ctx.save();
+    ctx.translate(x, y - bounce);
+    ctx.rotate(lean);
+
+    // Legs & Shoes (8-keyframe smooth feel)
+    const drawLeg = (phaseOff, isBack) => {
+      const ang = Math.sin(legCycle + phaseOff) * 0.72 * (isBack ? 0.85 : 1);
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.fillStyle = isBack ? "#334155" : "#0f172a";
+      ctx.fillRect(-3, 0, 6, 22);
+      ctx.translate(0, 22);
+      ctx.rotate(-ang * 0.55 - tuning.rocker * Math.max(0, Math.sin(legCycle + phaseOff)));
+      const sLen = 17 * tuning.shoeScale;
+      const sH = 6.5 * tuning.stack;
+      ctx.fillStyle = t.shoe.sole;
+      ctx.fillRect(-5, 0, sLen, sH);
+      ctx.fillStyle = t.shoe.upper;
+      ctx.fillRect(-5, -3.5, sLen * 0.86, 4);
+      ctx.restore();
+    };
+
+    drawLeg(Math.PI, true);
+    drawLeg(0, false);
+
+    // Torso & Singlet
+    ctx.fillStyle = t.color;
+    ctx.fillRect(-7, -24, 14, 24);
+    // Head
+    ctx.fillStyle = "#f1c29b";
+    ctx.beginPath(); ctx.arc(0, -32, 6.5, 0, Math.PI * 2); ctx.fill();
+    // Arm
+    ctx.strokeStyle = "#f1c29b"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(Math.sin(legCycle) * 11 * arm, -6); ctx.stroke();
+
+    ctx.restore();
+
+    if (isPlayer) {
+      ctx.fillStyle = "#f5b700";
+      ctx.beginPath(); ctx.moveTo(x, y - 62); ctx.lineTo(x - 5, y - 71); ctx.lineTo(x + 5, y - 71); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function drawWorld(dt) {
+    const roadY = H * 0.60;
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, roadY);
+    skyGrad.addColorStop(0, "#0f172a"); skyGrad.addColorStop(1, "#1e293b");
+    ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, roadY);
+
+    // World-space scrolling Torii in Legs 5 & 6 (slides right -> left and exits off left edge)
+    const p = teams[playerIdx];
+    const scrollSpeed = running && !paused ? (PACE_MPS[paceMode] * 26 * speedMult) : 0;
+    if (currentLeg === 4 || currentLeg === 5) {
+      toriiWorldX -= scrollSpeed * dt;
+      if (toriiWorldX > -160 && toriiWorldX < W + 160) {
+        ctx.save();
+        ctx.translate(toriiWorldX, roadY);
+        ctx.fillStyle = "#b91c1c";
+        ctx.fillRect(-46, -110, 10, 110);
+        ctx.fillRect(36, -110, 10, 110);
+        ctx.fillRect(-62, -118, 124, 12);
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(-52, -96, 104, 8);
+        ctx.restore();
+      }
+    }
+
+    // Road
+    ctx.fillStyle = "#1f2937"; ctx.fillRect(0, roadY, W, H - roadY);
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    const dashOffset = (p.distKm * 280) % 48;
+    for (let x = -dashOffset; x < W; x += 48) ctx.fillRect(x, roadY + 26, 28, 4);
+
+    // Runners relative to player
+    const anchorX = W * 0.36;
+    const drawList = teams.map(t => ({
+      t,
+      x: anchorX + (t.distKm - p.distKm) * 140
+    })).filter(o => o.x > -80 && o.x < W + 80);
+
+    drawList.sort((a, b) => a.t.idx - b.t.idx);
+    drawList.forEach(({ t, x }) => drawRunner(t, x, roadY, t.idx === playerIdx));
+
+    // Update transparent SVG map dots
+    const ratio = Math.max(0, Math.min(1, p.distKm / TOTAL_KM));
+    const mapPt = (r) => {
+      // Approximate curve interpolation matching SVG path
+      const t = r < 0.5 ? r * 2 : (1 - r) * 2;
+      const x = 196 - t * 172;
+      const y = 28 + Math.sin(t * Math.PI * 0.85) * 83;
+      return [x, y];
+    };
+    const [px, py] = mapPt(ratio);
+    document.getElementById("map-player-dot").setAttribute("cx", px);
+    document.getElementById("map-player-dot").setAttribute("cy", py);
+
+    const sorted = [...teams].sort((a, b) => b.distKm - a.distKm);
+    const [ax1, ay1] = mapPt(Math.min(1, (sorted[0]?.distKm || 0) / TOTAL_KM));
+    const [ax2, ay2] = mapPt(Math.min(1, (sorted[1]?.distKm || 0) / TOTAL_KM));
+    document.getElementById("map-ai1-dot").setAttribute("cx", ax1);
+    document.getElementById("map-ai1-dot").setAttribute("cy", ay1);
+    document.getElementById("map-ai2-dot").setAttribute("cx", ax2);
+    document.getElementById("map-ai2-dot").setAttribute("cy", ay2);
+  }
+
+  function updateHUD() {
+    const p = teams[playerIdx];
+    if (!p) return;
+    const sorted = [...teams].sort((a, b) => b.distKm - a.distKm);
+    const rank = sorted.findIndex(t => t.idx === playerIdx) + 1;
+    const leader = sorted[0];
+    const gapSec = Math.max(0, (leader.distKm - p.distKm) / 4.8);
+
+    document.getElementById("hud-leg").textContent = `${currentLeg + 1}区`;
+    document.getElementById("hud-dist").textContent = `${p.distKm.toFixed(1)} / ${TOTAL_KM.toFixed(1)} km`;
+    document.getElementById("hud-clock").textContent = fmtHMS(raceTimeSec);
+    document.getElementById("hud-open-tag").innerHTML = p.isOpen ? '<span class="badge-open">オープン</span>' : "";
+    document.getElementById("hud-rank").textContent = `順位 ${rank}/21`;
+    document.getElementById("hud-gap").textContent = rank === 1 ? "TOP" : `-${gapSec.toFixed(0)}s`;
+    const paceLabel = paceMode === "sprint" ? "2:40/km" : paceMode === "cruise" ? "2:48/km" : "2:55/km";
+    document.getElementById("hud-pace").textContent = paceLabel;
+
+    document.getElementById("dock-runner-name").textContent = `${currentLeg + 1}区 ${p.name}`;
+    document.getElementById("dock-shoe-name").textContent = p.shoe.name;
+    document.getElementById("stamina-val").textContent = `${Math.round(p.stamina)}%`;
+    const bar = document.getElementById("stamina-bar");
+    bar.style.width = `${p.stamina}%`;
+    bar.style.background = p.stamina > 45 ? "#22c55e" : p.stamina > 20 ? "#f5b700" : "#ef4444";
+
+    document.getElementById("gel-cnt").textContent = gelsLeft;
+    document.getElementById("cheer-cnt").textContent = cheersLeft;
+    document.getElementById("btn-gel").disabled = gelsLeft <= 0;
+    document.getElementById("btn-cheer").disabled = cheersLeft <= 0;
+  }
+
+  let lastTs = performance.now();
+  function loop(ts) {
+    const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (running && !paused) {
+      const dt = rawDt * speedMult;
+      raceTimeSec += dt;
+      if (transitionTimer > 0) transitionTimer = Math.max(0, transitionTimer - rawDt);
+      stepPlayer(dt);
+      stepAI(dt);
+      checkPlayerLegTransition();
+      updateHUD();
+    }
+    drawWorld(rawDt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Controls
+  document.querySelectorAll(".pace-btn").forEach(btn => {
+    btn.onclick = () => {
+      paceMode = btn.dataset.mode;
+      document.querySelectorAll(".pace-btn").forEach(b => b.classList.toggle("active", b === btn));
+    };
+  });
+  document.getElementById("btn-gel").onclick = () => {
+    if (gelsLeft <= 0 || !teams[playerIdx]) return;
+    gelsLeft--;
+    teams[playerIdx].stamina = Math.min(100, teams[playerIdx].stamina + 30);
+    showBanner("補膠 +30%", 1100);
+  };
+  document.getElementById("btn-cheer").onclick = () => {
+    if (cheersLeft <= 0 || !teams[playerIdx]) return;
+    cheersLeft--;
+    cheerTimer = 14;
+    teams[playerIdx].stamina = Math.min(100, teams[playerIdx].stamina + 12);
+    showBanner("監督車喊話 +12% & BOOST", 1100);
+  };
+  document.getElementById("btn-tuning").onclick = () => {
+    document.getElementById("tuning-drawer").classList.toggle("open");
+  };
+  document.getElementById("btn-speed").onclick = (e) => {
+    speedMult = speedMult === 1 ? 3 : speedMult === 3 ? 6 : 1;
+    e.target.textContent = `${speedMult}x`;
+  };
+  document.getElementById("btn-pause").onclick = (e) => {
+    paused = !paused;
+    e.target.textContent = paused ? "繼續" : "暫停";
+  };
+  document.getElementById("btn-start").onclick = startRace;
+  document.getElementById("btn-retry-same").onclick = startRace;
+  document.getElementById("btn-reselect").onclick = () => {
+    document.getElementById("results-modal").style.display = "none";
+    document.getElementById("start-modal").style.display = "flex";
+  };
+
+  const bindRange = (id, key) => {
+    const el = document.getElementById(id);
+    el.oninput = () => { tuning[key] = parseFloat(el.value); };
+  };
+  bindRange("t-lean", "lean"); bindRange("t-bounce", "bounce"); bindRange("t-kick", "kick");
+  bindRange("t-arm", "arm"); bindRange("t-shoescale", "shoeScale");
+  bindRange("t-stack", "stack"); bindRange("t-rocker", "rocker");
+
+  document.getElementById("t-reset").onclick = () => {
+    Object.assign(tuning, { lean: 0.18, bounce: 5.5, kick: 0.95, arm: 0.9, shoeScale: 1.0, stack: 1.0, rocker: 0.18 });
+    document.getElementById("t-lean").value = 0.18;
+    document.getElementById("t-bounce").value = 5.5;
+    document.getElementById("t-kick").value = 0.95;
+    document.getElementById("t-arm").value = 0.9;
+    document.getElementById("t-shoescale").value = 1.0;
+    document.getElementById("t-stack").value = 1.0;
+    document.getElementById("t-rocker").value = 0.18;
+  };
+  document.getElementById("t-copy").onclick = () => {
+    const txt = JSON.stringify(tuning);
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+    showBanner("已複製調參 JSON", 1000);
+  };
+})();
+</script>
+</body>
+</html>
