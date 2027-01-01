@@ -1,87 +1,2121 @@
-.hud-bottom-dock {
-  position: fixed !important;
-  left: 8px !important;
-  right: 8px !important;
-  bottom: 42px !important;
-  max-height: none !important;
-  height: auto !important;
-  overflow: visible !important;
-  flex-wrap: wrap !important;
-  padding: 10px 12px !important;
-  gap: 8px 10px !important;
-  z-index: 25 !important;
-  border-top: 3px solid var(--team-color) !important;
-}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>第103回 箱根駅伝 2027</title>
+<style>
+  /* HARD-EDGED FLAT VECTOR STYLE: NO BORDER-RADIUS, NO SHADOW, NO GRADIENT */
+  * {
+    box-sizing: border-box;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
 
-.dock-runner {
-  flex: 1 1 240px !important;
-  min-width: 0 !important;
-  width: auto !important;
-  max-width: 100% !important;
-}
+  :root {
+    --bg-dark: #0e1318;
+    --bg-panel: #161d24;
+    --bg-panel-alt: #1f2933;
+    --text-main: #f4f6f8;
+    --text-dim: #9aa5b1;
+    --accent-ntv: #e60012;
+    --accent-gold: #e6b800;
+    --accent-green: #00a859;
+    --accent-blue: #0077cc;
+    --team-color: #8E1728;
+  }
 
-.rc-name { font-size: 16px !important; }
-.rc-shoes { font-size: 11px !important; }
-.rc-pace-val { font-size: 17px !important; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: "Noto Sans JP", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
 
-.dock-stamina {
-  flex: 1 1 170px !important;
-  min-width: 150px !important;
-  width: auto !important;
-}
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #1a222a;
+  }
 
-.bar-wrap { height: 12px !important; }
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 
-.dock-controls {
-  width: 100% !important;
-  flex: 1 1 100% !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-}
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--bg-dark);
+    z-index: 30;
+    overflow-y: auto;
+  }
+  .screen.active { display: flex; }
 
-.control-row,
-.shout-row {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 6px !important;
-  flex: 1 1 auto !important;
-}
+  button {
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--text-main);
+    background: var(--bg-panel-alt);
+  }
+  button:hover:not(:disabled) { filter: brightness(1.15); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.btn-pace,
-.btn-shout,
-.btn-gel {
-  min-height: 36px !important;
-  padding: 8px 10px !important;
-  font-size: 12px !important;
-  flex: 1 1 auto !important;
-  text-align: center !important;
-}
+  /* TITLE / TEAM SELECTION */
+  .title-header {
+    background: #0b0f13;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 4px solid var(--accent-ntv);
+  }
+  .title-brand { display: flex; align-items: center; gap: 12px; }
+  .title-badge {
+    background: var(--accent-ntv);
+    color: #fff;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  .title-main { font-size: clamp(18px, 2.8vw, 24px); font-weight: 900; letter-spacing: 1px; }
+  .title-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
 
-.shout-label {
-  min-height: 36px !important;
-  padding: 0 10px !important;
-  font-size: 12px !important;
-}
+  .team-grid {
+    padding: 14px 20px 84px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .team-card {
+    background: var(--bg-panel);
+    display: flex;
+    align-items: stretch;
+    cursor: pointer;
+    min-height: 68px;
+  }
+  .team-card:hover { background: #222c36; }
+  .team-card.selected { background: #293847; outline: 2px solid #fff; outline-offset: -2px; }
+  .team-card-bar { width: 10px; flex-shrink: 0; }
+  .team-card-body { padding: 8px 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .team-card-top { display: flex; justify-content: space-between; align-items: center; }
+  .team-card-name { font-size: 15px; font-weight: 900; }
+  .team-card-tag { font-size: 10px; padding: 2px 5px; background: #0b0f13; color: var(--text-dim); font-weight: 700; }
+  .team-card-tag.seed { background: #2c3a47; color: #fff; }
+  .team-card-meta { font-size: 11px; color: var(--text-dim); }
+  .rating-bar-bg { width: 100%; height: 4px; background: #0b0f13; margin-top: 2px; }
+  .rating-bar-fill { height: 100%; background: var(--accent-gold); }
 
-.hud-ticker {
-  height: 28px !important;
-  font-size: 12px !important;
-  z-index: 26 !important;
-}
+  .bottom-action-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #0b0f13;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    z-index: 40;
+    border-top: 2px solid #222c36;
+  }
+  .btn-primary {
+    background: var(--accent-ntv);
+    color: #fff;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+  }
+  .btn-secondary {
+    background: #2c3a47;
+    color: #fff;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 700;
+  }
 
-@media (max-width: 860px) {
+  /* LINEUP SCREEN */
+  .lineup-container {
+    padding: 14px 20px 88px 20px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lineup-info-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-panel);
+    padding: 8px 12px;
+  }
+  .lineup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 8px;
+  }
+  .lineup-slot {
+    background: var(--bg-panel);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    border-left: 6px solid var(--team-color);
+  }
+  .lineup-slot:hover { background: #222c36; }
+  .lineup-slot.picking { background: #2b3b4e; border-left-color: var(--accent-gold); }
+  .slot-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim); font-weight: 700; }
+  .slot-name { font-size: 15px; font-weight: 900; }
+  .slot-tags { display: flex; gap: 6px; font-size: 10px; }
+  .spec-tag { background: #0b0f13; padding: 2px 5px; color: #fff; font-weight: 700; }
+
+  .subs-title { font-size: 12px; font-weight: 900; color: var(--accent-gold); margin-top: 4px; letter-spacing: 1px; }
+  .subs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 6px;
+  }
+  .sub-slot {
+    background: #12181e;
+    padding: 7px 9px;
+    cursor: pointer;
+    border-left: 4px solid #52606d;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .sub-slot:hover { background: #1e2832; }
+  .sub-slot.picking { background: #2b3b4e; border-left-color: var(--accent-gold); }
+
+  /* NTV BROADCAST HUD */
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
+  #hud.active { display: block; }
+
+  .hud-tl { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 2px; pointer-events: auto; }
+  .hud-tl-row1, .hud-tl-row2, .hud-tl-row3 { display: flex; align-items: stretch; }
+  .hud-sec-badge { background: var(--accent-ntv); color: #fff; font-size: 12px; font-weight: 900; padding: 4px 8px; letter-spacing: 1px; }
+  .hud-sec-dist { background: #0b0f13; color: #fff; font-size: 12px; font-weight: 700; padding: 4px 8px; display: flex; align-items: center; }
+  .hud-clock { background: #0b0f13; color: #fff; font-size: 18px; font-weight: 900; padding: 3px 10px; letter-spacing: 1px; }
+  .hud-rem { background: #ffffff; color: #0b0f13; font-size: 12px; font-weight: 900; padding: 3px 8px; display: flex; align-items: center; }
+  .hud-env { background: #161d24; color: #d9e2ec; font-size: 10px; font-weight: 700; padding: 2px 6px; margin-right: 2px; }
+  .hud-ctrl-top { display: flex; gap: 2px; margin-top: 2px; }
+  .btn-hud-mini { background: #0b0f13; color: #fff; font-size: 10px; padding: 3px 7px; font-weight: 700; }
+  .btn-hud-mini.active { background: var(--accent-gold); color: #0b0f13; }
+
+  #tunePanel {
+    position: absolute;
+    top: 108px;
+    left: 8px;
+    width: 230px;
+    background: rgba(11, 15, 19, 0.94);
+    border-left: 3px solid var(--accent-gold);
+    padding: 8px 10px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+    z-index: 26;
+    font-size: 10px;
+  }
+  #tunePanel.open { display: flex; }
+  .tune-sec-title {
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--accent-gold);
+    letter-spacing: 1px;
+    border-bottom: 1px solid #24303c;
+    padding-bottom: 2px;
+    margin-top: 2px;
+  }
+  .tune-row { display: flex; flex-direction: column; gap: 2px; }
+  .tune-lbl { display: flex; justify-content: space-between; color: #d9e2ec; font-weight: 700; }
+  .tune-val { color: var(--accent-gold); font-weight: 900; }
+  .tune-row input[type="range"] { width: 100%; height: 10px; cursor: pointer; accent-color: #e6b800; }
+  .tune-actions { display: flex; gap: 4px; margin-top: 4px; }
+  .btn-tune { flex: 1; background: #24303c; color: #fff; font-size: 10px; font-weight: 900; padding: 5px 6px; }
+  .btn-tune.primary { background: var(--accent-gold); color: #0b0f13; }
+
+  .hud-standings { position: absolute; top: 8px; right: 8px; width: 174px; display: flex; flex-direction: column; gap: 1px; }
+  .st-header { background: #0b0f13; color: var(--text-dim); font-size: 9px; font-weight: 900; padding: 2px 6px; display: flex; justify-content: space-between; letter-spacing: 1px; }
+  .st-row { display: flex; align-items: stretch; background: #12181e; height: 20px; font-size: 11px; font-weight: 700; }
+  .st-row.is-player { background: #ffffff; color: #0b0f13; }
+  .st-row.kuriage-warn { background: #b00010; color: #fff; }
+  .st-rank { width: 20px; display: flex; align-items: center; justify-content: center; font-weight: 900; background: #06090c; color: #fff; font-size: 10px; }
+  .st-color { width: 5px; flex-shrink: 0; }
+  .st-name { flex: 1; padding: 0 5px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  .st-gap { padding: 0 5px; display: flex; align-items: center; font-size: 10px; font-weight: 900; min-width: 44px; justify-content: flex-end; }
+
+  #rankUpBadge {
+    position: absolute; top: 8px; right: 190px;
+    background: var(--accent-gold); color: #0b0f13;
+    font-size: 11px; font-weight: 900; padding: 5px 10px;
+    letter-spacing: 1px; display: none; z-index: 20;
+  }
+  #rankUpBadge.active { display: block; }
+
+  #waterToast {
+    position: absolute; top: 40px; right: 190px;
+    background: var(--accent-blue); color: #fff;
+    font-size: 11px; font-weight: 900; padding: 5px 10px;
+    letter-spacing: 1px; display: none; z-index: 22;
+  }
+  #waterToast.active { display: block; }
+
+  #routeMapOverlay {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    width: min(370px, 44vw); height: 82px;
+    pointer-events: none; z-index: 15; background: transparent;
+  }
+  #routeMapSvg { width: 100%; height: 100%; overflow: visible; }
+
   .hud-bottom-dock {
-    bottom: 40px !important;
-    padding: 9px 10px !important;
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 44px;
+    max-height: none;
+    height: auto;
+    overflow: visible;
+    background: #0b0f13;
+    border-top: 3px solid var(--team-color);
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    pointer-events: auto;
+    z-index: 25;
   }
-  .btn-pace,
-  .btn-shout,
+  .dock-runner {
+    display: flex; align-items: center; gap: 8px;
+    flex: 1 1 240px; min-width: 0; width: auto; max-width: 100%;
+    overflow: hidden;
+  }
+  .rc-color { width: 6px; height: 42px; flex-shrink: 0; }
+  .rc-info { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; }
+  .rc-school { font-size: 11px; color: var(--text-dim); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-name { font-size: 16px; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-shoes { font-size: 11px; font-weight: 900; color: var(--accent-gold); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-pace-box { background: #1f2933; padding: 5px 9px; text-align: right; min-width: 66px; flex-shrink: 0; }
+  .rc-pace-val { font-size: 17px; font-weight: 900; line-height: 1; }
+  .rc-pace-lbl { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  .dock-stamina {
+    display: flex; align-items: center; gap: 6px;
+    flex: 1 1 170px; min-width: 150px; width: auto;
+  }
+  .bar-wrap { flex: 1; height: 12px; background: #222c36; }
+  .bar-fill { height: 100%; background: var(--accent-green); width: 100%; }
+  .hr-badge { font-size: 11px; font-weight: 900; padding: 2px 6px; background: #222c36; min-width: 28px; text-align: center; }
+  .draft-badge { font-size: 10px; font-weight: 900; padding: 2px 6px; background: var(--accent-blue); color: #fff; display: none; }
+  .draft-badge.active { display: inline-block; }
+
+  .dock-controls {
+    width: 100%;
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .control-row, .shout-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1 1 auto;
+    align-items: stretch;
+  }
+  .btn-pace {
+    background: #1c252e; color: #cbd2d9;
+    min-height: 38px; padding: 8px 10px;
+    font-size: 12px; font-weight: 900; white-space: nowrap;
+    flex: 1 1 auto; text-align: center;
+  }
+  .btn-pace.active { background: #fff; color: #0b0f13; }
+  .btn-pace.push.active { background: var(--accent-ntv); color: #fff; }
+  .btn-pace.draft.active { background: var(--accent-blue); color: #fff; }
+
+  .shout-label {
+    background: var(--accent-gold); color: #0b0f13;
+    min-height: 38px; font-size: 12px; font-weight: 900;
+    padding: 0 10px; display: flex; align-items: center; white-space: nowrap;
+  }
+  .btn-shout {
+    background: #24303c; color: #fff;
+    min-height: 38px; padding: 8px 10px;
+    font-size: 12px; font-weight: 900; white-space: nowrap;
+    flex: 1 1 auto; text-align: center;
+  }
+  .btn-shout:hover:not(:disabled) { background: var(--accent-gold); color: #0b0f13; }
   .btn-gel {
-    min-height: 38px !important;
-    padding: 8px 8px !important;
-    font-size: 11px !important;
+    background: var(--accent-blue); color: #fff;
+    min-height: 38px; padding: 8px 10px;
+    font-size: 12px; font-weight: 900; white-space: nowrap;
+    flex: 1 1 auto; text-align: center;
   }
-  .shout-label { display: none !important; }
-}
+  .btn-gel:hover:not(:disabled) { background: #0099ff; color: #fff; }
+
+  .hud-ticker {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 30px;
+    background: #06090c; display: flex; align-items: stretch;
+    font-size: 12px; font-weight: 700; z-index: 26;
+  }
+  .ticker-tag { background: var(--accent-ntv); color: #fff; padding: 0 10px; display: flex; align-items: center; font-size: 11px; font-weight: 900; flex-shrink: 0; }
+  .ticker-text { padding: 0 10px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e4e7eb; }
+
+  #relayBanner {
+    position: absolute; top: 16%; left: 50%; transform: translateX(-50%);
+    background: #0b0f13; border-left: 6px solid var(--team-color);
+    padding: 8px 18px; text-align: center; display: none; z-index: 24;
+  }
+  #relayBanner.active { display: block; }
+  .rb-main { font-size: 18px; font-weight: 900; letter-spacing: 2px; }
+  .rb-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  #eventOverlay {
+    position: absolute; inset: 0; background: rgba(6, 9, 12, 0.72);
+    display: none; align-items: center; justify-content: center;
+    z-index: 28; padding: 16px; pointer-events: auto;
+  }
+  #eventOverlay.active { display: flex; }
+  .event-card { background: #0b0f13; width: min(460px, 100%); border-top: 6px solid var(--accent-gold); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .event-tag { font-size: 11px; font-weight: 900; color: var(--accent-gold); letter-spacing: 2px; }
+  .event-title { font-size: 18px; font-weight: 900; }
+  .event-desc { font-size: 12px; color: #cbd2d9; line-height: 1.5; }
+  .event-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .btn-choice { background: #1f2933; padding: 10px; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+  .choice-main { font-size: 13px; font-weight: 900; }
+  .choice-sub { font-size: 10px; color: var(--text-dim); }
+
+  /* RESULTS */
+  .results-wrap { padding: 16px 20px 80px 20px; max-width: 1100px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .results-hero { background: var(--bg-panel); padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-left: 10px solid var(--team-color); }
+  .res-rank-big { font-size: 34px; font-weight: 900; line-height: 1; }
+  .res-table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--bg-panel); }
+  .res-table th, .res-table td { padding: 7px 9px; text-align: left; border-bottom: 1px solid #222c36; }
+  .res-table th { background: #0b0f13; color: var(--text-dim); font-size: 10px; font-weight: 900; }
+  .res-table tr.is-player td { background: #24303c; font-weight: 900; }
+  .seed-badge { display: inline-block; padding: 2px 5px; font-size: 10px; font-weight: 900; background: var(--accent-green); color: #fff; }
+  .seed-badge.no { background: #52606d; }
+
+  @media (max-width: 860px) {
+    .hud-standings { width: 136px; }
+    .st-row { height: 18px; font-size: 9px; }
+    #rankUpBadge, #waterToast { right: 146px; font-size: 10px; padding: 4px 7px; }
+    #routeMapOverlay { top: 106px; left: 8px; transform: none; width: 210px; height: 54px; }
+    .hud-bottom-dock { bottom: 42px; padding: 9px 10px; }
+    .dock-runner { flex: 1 1 56%; }
+    .dock-stamina { flex: 1 1 40%; }
+    .btn-pace, .btn-shout, .btn-gel { min-height: 40px; padding: 8px 8px; font-size: 11px; }
+    .shout-label { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud">
+    <div class="hud-tl">
+      <div class="hud-tl-row1">
+        <div class="hud-sec-badge" id="hudSecLabel">往路 第1区</div>
+        <div class="hud-sec-dist" id="hudSecDist">21.3km</div>
+      </div>
+      <div class="hud-tl-row2">
+        <div class="hud-clock" id="hudClock">00:00:00</div>
+        <div class="hud-rem" id="hudRem">あと 21.3km</div>
+      </div>
+      <div class="hud-tl-row3">
+        <div class="hud-env" id="hudEnv">晴 5.8℃ / 北風 1.4m</div>
+        <div class="hud-env" id="hudLandmark">六郷橋</div>
+      </div>
+      <div class="hud-ctrl-top">
+        <button class="btn-hud-mini" id="btnPause">PAUSE</button>
+        <button class="btn-hud-mini active" id="btnSpeed1">1x</button>
+        <button class="btn-hud-mini" id="btnSpeed2">2x</button>
+        <button class="btn-hud-mini active" id="btnSound">SFX ON</button>
+        <button class="btn-hud-mini" id="btnTuneToggle">調參</button>
+      </div>
+    </div>
+
+    <div id="tunePanel">
+      <div class="tune-sec-title">跑姿參數 (RUNNING FORM)</div>
+      <div class="tune-row">
+        <div class="tune-lbl"><span>前傾角 torsoLean</span><span class="tune-val" id="valTorsoLean">0.16</span></div>
+        <input type="range" id="rngTorsoLean" min="0.00" max="0.35" step="0.01" value="0.16">
+      </div>
+      <div class="tune-row">
+        <div class="tune-lbl"><span>上下起伏 bounceAmp</span><span class="tune-val" id="valBounceAmp">5.5</span></div>
+        <input type="range" id="rngBounceAmp" min="0.0" max="12.0" step="0.5" value="5.5">
+      </div>
+      <div class="tune-row">
+        <div class="tune-lbl"><span>後撩強度 backKick</span><span class="tune-val" id="valBackKick">1.00</span></div>
+        <input type="range" id="rngBackKick" min="0.50" max="1.50" step="0.05" value="1.00">
+      </div>
+      <div class="tune-row">
+        <div class="tune-lbl"><span>擺臂幅度 armSwing</span><span class="tune-val" id="valArmSwing">1.00</span></div>
+        <input type="range" id="rngArmSwing" min="0.40" max="1.60" step="0.05" value="1.00">
+      </div>
+
+      <div class="tune-sec-title">跑鞋參數 (RACING SHOE)</div>
+      <div class="tune-row">
+        <div class="tune-lbl"><span>鞋長比例 shoeScale</span><span class="tune-val" id="valShoeScale">0.92</span></div>
+        <input type="range" id="rngShoeScale" min="0.65" max="1.25" step="0.01" value="0.92">
+      </div>
+      <div class="tune-row">
+        <div class="tune-lbl"><span>中底厚度 stackHeight</span><span class="tune-val" id="valStackHeight">1.00</span></div>
+        <input type="range" id="rngStackHeight" min="0.60" max="1.60" step="0.05" value="1.00">
+      </div>
+      <div class="tune-row">
+        <div class="tune-lbl"><span>前掌上翹 rockerAngle</span><span class="tune-val" id="valRockerAngle">0.18</span></div>
+        <input type="range" id="rngRockerAngle" min="0.00" max="0.45" step="0.01" value="0.18">
+      </div>
+
+      <div class="tune-actions">
+        <button class="btn-tune" id="btnTuneReset">重置預設</button>
+        <button class="btn-tune primary" id="btnTuneCopy">複製數值</button>
+      </div>
+    </div>
+
+    <div id="rankUpBadge">↑ 順位アップ</div>
+    <div id="waterToast">給水站 +18%</div>
+
+    <!-- REALISTIC CURVED SVG ROUTE MAP -->
+    <div id="routeMapOverlay">
+      <svg id="routeMapSvg" viewBox="0 0 370 82" aria-label="箱根駅伝コースマップ">
+        <path id="svgOutPath" d="M 22 25 C 72 22, 108 32, 152 29 C 194 26, 232 34, 276 26 C 308 20, 336 27, 348 42"
+              fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="2.5" stroke-linecap="round" />
+        <path id="svgRetPath" d="M 348 42 C 334 59, 304 64, 272 56 C 228 46, 188 64, 146 58 C 102 52, 62 63, 22 57"
+              fill="none" stroke="rgba(230,184,0,0.45)" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" />
+        <circle cx="22" cy="25" r="3" fill="#e60012" />
+        <circle cx="92" cy="27" r="2.2" fill="#ffffff" />
+        <circle cx="152" cy="29" r="2.2" fill="#ffffff" />
+        <circle cx="220" cy="31" r="2.2" fill="#ffffff" />
+        <circle cx="288" cy="24" r="2.2" fill="#ffffff" />
+        <circle cx="348" cy="42" r="3.4" fill="#e6b800" />
+        <circle cx="286" cy="59" r="2.2" fill="#d9e2ec" />
+        <circle cx="212" cy="55" r="2.2" fill="#d9e2ec" />
+        <circle cx="146" cy="58" r="2.2" fill="#d9e2ec" />
+        <circle cx="80" cy="59" r="2.2" fill="#d9e2ec" />
+        <circle cx="22" cy="57" r="3" fill="#e60012" />
+        <text x="22" y="14" fill="#ffffff" font-size="8" font-weight="900" text-anchor="middle">大手町</text>
+        <text x="92" y="15" fill="#e4e7eb" font-size="7.5" font-weight="700" text-anchor="middle">鶴見</text>
+        <text x="152" y="17" fill="#e4e7eb" font-size="7.5" font-weight="700" text-anchor="middle">戸塚</text>
+        <text x="220" y="18" fill="#e4e7eb" font-size="7.5" font-weight="700" text-anchor="middle">平塚</text>
+        <text x="288" y="13" fill="#e4e7eb" font-size="7.5" font-weight="700" text-anchor="middle">小田原</text>
+        <text x="348" y="31" fill="#e6b800" font-size="8" font-weight="900" text-anchor="end">蘆之湖</text>
+        <text x="58" y="39" fill="#cbd2d9" font-size="6.8" font-weight="700" text-anchor="middle">1区</text>
+        <text x="122" y="41" fill="#cbd2d9" font-size="6.8" font-weight="700" text-anchor="middle">2区</text>
+        <text x="186" y="41" fill="#cbd2d9" font-size="6.8" font-weight="700" text-anchor="middle">3区</text>
+        <text x="254" y="40" fill="#cbd2d9" font-size="6.8" font-weight="700" text-anchor="middle">4区</text>
+        <text x="324" y="35" fill="#e6b800" font-size="6.8" font-weight="900" text-anchor="middle">5区</text>
+        <text x="324" y="62" fill="#e6b800" font-size="6.8" font-weight="900" text-anchor="middle">6区</text>
+        <text x="250" y="72" fill="#9aa5b1" font-size="6.8" font-weight="700" text-anchor="middle">7区</text>
+        <text x="180" y="75" fill="#9aa5b1" font-size="6.8" font-weight="700" text-anchor="middle">8区</text>
+        <text x="114" y="74" fill="#9aa5b1" font-size="6.8" font-weight="700" text-anchor="middle">9区</text>
+        <text x="54" y="74" fill="#9aa5b1" font-size="6.8" font-weight="700" text-anchor="middle">10区</text>
+        <g id="routeAiDots"></g>
+        <circle id="routePlayerDot" cx="22" cy="25" r="4.5" fill="#00a859" stroke="#ffffff" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <div class="hud-standings">
+      <div class="st-header"><span>順位</span><span>時間差</span></div>
+      <div id="standingsList"></div>
+    </div>
+
+    <div class="hud-bottom-dock">
+      <div class="dock-runner">
+        <div class="rc-color" id="rcColor"></div>
+        <div class="rc-info">
+          <div class="rc-school" id="rcSchool">早稻田大 • 1区</div>
+          <div class="rc-name" id="rcName">本田桜二郎 (1)</div>
+          <div class="rc-shoes" id="rcShoes">NIKE ALPHAFLY 3</div>
+        </div>
+        <div class="rc-pace-box">
+          <div class="rc-pace-val" id="rcPace">2:51</div>
+          <div class="rc-pace-lbl">/km</div>
+        </div>
+      </div>
+
+      <div class="dock-stamina">
+        <span style="font-size:9px;font-weight:900;color:#9aa5b1;">體力</span>
+        <div class="bar-wrap"><div class="bar-fill" id="staminaFill"></div></div>
+        <span class="draft-badge" id="draftBadge">跟跑</span>
+        <span class="hr-badge" id="hrBadge">Z3</span>
+      </div>
+
+      <div class="dock-controls">
+        <div class="control-row">
+          <button class="btn-pace draft" data-pace="0" id="paceDraft">保守</button>
+          <button class="btn-pace active" data-pace="1" id="paceCruise">巡航</button>
+          <button class="btn-pace push" data-pace="2" id="pacePush">衝刺</button>
+        </div>
+        <div class="shout-row">
+          <div class="shout-label" id="shoutCountLabel">喊話 5/5</div>
+          <button class="btn-shout" id="shoutGo">放開跑</button>
+          <button class="btn-shout" id="shoutChase">咬住!</button>
+          <button class="btn-shout" id="shoutCalm">壓下來</button>
+          <button class="btn-gel" id="btnGel">補膠 3/3</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-ticker">
+      <div class="ticker-tag">実況速報</div>
+      <div class="ticker-text" id="tickerText">第103回東京箱根間往復大学駅伝競走、大手町読売新聞社前を全21チームが一斉にスタート！</div>
+    </div>
+
+    <div id="relayBanner">
+      <div class="rb-main" id="rbMain">タスキリレー！</div>
+      <div class="rb-sub" id="rbSub">RELAY HANDOVER</div>
+    </div>
+
+    <div id="eventOverlay">
+      <div class="event-card">
+        <div class="event-tag" id="evTag">賽中突發事件</div>
+        <div class="event-title" id="evTitle"></div>
+        <div class="event-desc" id="evDesc"></div>
+        <div class="event-choices">
+          <button class="btn-choice" id="evChoiceA"><span class="choice-main" id="evATitle"></span><span class="choice-sub" id="evASub"></span></button>
+          <button class="btn-choice" id="evChoiceB"><span class="choice-main" id="evBTitle"></span><span class="choice-sub" id="evBSub"></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: TEAM SELECTION -->
+  <div id="teamScreen" class="screen active">
+    <div class="title-header">
+      <div class="title-brand">
+        <div class="title-badge">2027 第103回</div>
+        <div>
+          <div class="title-main">箱根駅伝 監督指揮模擬</div>
+          <div class="title-sub">全21校 • 8關鍵幀精英跑姿 • 10款競速跑鞋 • AI隱藏體力＆後程加速 • 轉播車隊與滑入橋樑</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-dim);">選擇一所大學開始排陣</div>
+    </div>
+    <div class="team-grid" id="teamGrid"></div>
+    <div class="bottom-action-bar">
+      <div id="selectedTeamSummary" style="font-size:13px;font-weight:700;">已選：早稻田大</div>
+      <button class="btn-primary" id="btnToLineup">進入排陣 LINEUP →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: LINEUP -->
+  <div id="lineupScreen" class="screen">
+    <div class="title-header">
+      <div class="title-brand">
+        <div class="title-badge" id="lineupBadge">早稲田</div>
+        <div>
+          <div class="title-main" id="lineupTitle">早稻田大 — 區間登錄</div>
+          <div class="title-sub">點擊兩位正選互換棒次，或先點補欠再點正選進行「當日換人」（單日最多4人、合計6人）</div>
+        </div>
+      </div>
+      <button class="btn-secondary" id="btnBackToTeams">← 重選隊伍</button>
+    </div>
+    <div class="lineup-container">
+      <div class="lineup-info-strip">
+        <div id="lineupSubQuota" style="font-size:12px;font-weight:900;color:var(--accent-gold);">當日換人額度：單日 0/4 人 ｜ 合計 0/6 人</div>
+        <div style="font-size:11px;color:var(--text-dim);">5区箱根山爬坡、6区山下り急降、2区各校王牌對決。</div>
+      </div>
+      <div class="lineup-grid" id="lineupGrid"></div>
+      <div class="subs-title">補欠登録（6名・點擊後可替換正選）</div>
+      <div class="subs-grid" id="subsGrid"></div>
+    </div>
+    <div class="bottom-action-bar">
+      <div style="font-size:12px;color:var(--text-dim);" id="lineupTip">已載入 2027 第103回官方區間登錄</div>
+      <button class="btn-primary" id="btnStartRace">起跑 START →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: RESULTS -->
+  <div id="resultsScreen" class="screen">
+    <div class="title-header">
+      <div class="title-brand">
+        <div class="title-badge">総合結果</div>
+        <div>
+          <div class="title-main">第103回 箱根駅伝 確定成績</div>
+          <div class="title-sub">大手町 → 箱根蘆之湖 → 大手町 (217.1km)</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-secondary" id="btnRestartSame">同隊重開</button>
+        <button class="btn-primary" id="btnRestartAll">重選隊伍</button>
+      </div>
+    </div>
+    <div class="results-wrap">
+      <div class="results-hero" id="resultsHero">
+        <div>
+          <div style="font-size:11px;color:var(--text-dim);font-weight:700;" id="resSchoolLabel"></div>
+          <div class="res-rank-big" id="resRankBig"></div>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;">
+          <div><div style="font-size:10px;color:var(--text-dim);">往路</div><div style="font-size:16px;font-weight:900;" id="resOutward"></div></div>
+          <div><div style="font-size:10px;color:var(--text-dim);">復路</div><div style="font-size:16px;font-weight:900;" id="resReturn"></div></div>
+          <div><div style="font-size:10px;color:var(--text-dim);">総合</div><div style="font-size:20px;font-weight:900;color:var(--accent-gold);" id="resTotal"></div></div>
+        </div>
+      </div>
+      <table class="res-table">
+        <thead><tr><th>順位</th><th>大学名</th><th>往路</th><th>復路</th><th>総合タイム</th><th>シード権</th></tr></thead>
+        <tbody id="resTeamBody"></tbody>
+      </table>
+      <h3 style="font-size:13px;font-weight:900;letter-spacing:1px;margin-top:6px;">各区間賞 (SECTION WINNERS)</h3>
+      <table class="res-table">
+        <thead><tr><th>区間</th><th>距離</th><th>大学名</th><th>選手名</th><th>区間タイム</th></tr></thead>
+        <tbody id="resSecBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  try {
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(freq, dur = 0.08, type = 'square', vol = 0.04) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (err) {}
+    }
+    const sfxClick = () => playTone(660, 0.04, 'square', 0.03);
+    const sfxStart = () => playTone(880, 0.16, 'square', 0.05);
+    const sfxShout = () => { playTone(523, 0.07); setTimeout(() => playTone(784, 0.11), 70); };
+    const sfxRankUp = () => { playTone(740, 0.06, 'triangle', 0.05); setTimeout(() => playTone(988, 0.1, 'triangle', 0.05), 60); };
+    const sfxRelay = ok => ok
+      ? (playTone(587, 0.07, 'triangle', 0.07), setTimeout(() => playTone(880, 0.13, 'triangle', 0.07), 70))
+      : playTone(220, 0.15, 'sawtooth', 0.05);
+
+    const SHOE_MODELS = [
+      { id: 'af3_volt',     name: 'NIKE ALPHAFLY 3 — 螢光黃綠/藍橘氣墊' },
+      { id: 'af3_pink',     name: 'NIKE ALPHAFLY 3 — 白粉/黑勾' },
+      { id: 'af3_yellow',   name: 'NIKE ALPHAFLY 3 — 亮黃/紫藍底' },
+      { id: 'af3_crimson',  name: 'NIKE ALPHAFLY 3 — 亮紅橘/薄荷綠底' },
+      { id: 'asics_red',    name: 'ASICS METASPEED TOKYO — 紅橘/白底紅紫塊' },
+      { id: 'asics_white',  name: 'ASICS METASPEED TOKYO — 純白/藍紫黑塊' },
+      { id: 'asics_green',  name: 'ASICS METASPEED TOKYO — 螢光綠/白底黑綠塊' },
+      { id: 'adios_cyan',   name: 'ADIDAS ADIOS PRO 4 — 水藍/銀白三條紋' },
+      { id: 'adios_silver', name: 'ADIDAS ADIOS PRO 4 — 冷銀灰/紅橘三條紋' },
+      { id: 'adios_white',  name: 'ADIDAS ADIOS PRO 4 — 純白/黑三條紋紅領' }
+    ];
+
+    function hashShoeIndex(teamId, runnerName) {
+      let h = 2166136261;
+      const s = String(teamId) + '|' + String(runnerName);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) % SHOE_MODELS.length;
+    }
+
+    const SECTIONS = [
+      { id:1, leg:'往路', name:'第1区', dist:21.3, from:'大手町', to:'鶴見', env:'晴 5.8℃ / 北風 1.4m', landmark:'六郷橋', baseSec:3680 },
+      { id:2, leg:'往路', name:'第2区', dist:23.1, from:'鶴見', to:'戸塚', env:'晴 7.4℃ / 北北東 2.1m', landmark:'横浜港・権太坂', baseSec:3980 },
+      { id:3, leg:'往路', name:'第3区', dist:21.4, from:'戸塚', to:'平塚', env:'快晴 9.2℃ / 南風 2.8m', landmark:'湘南海岸・富士山', baseSec:3690 },
+      { id:4, leg:'往路', name:'第4区', dist:20.9, from:'平塚', to:'小田原', env:'晴 9.8℃ / 西風 1.9m', landmark:'酒匂橋・松並木', baseSec:3660 },
+      { id:5, leg:'往路', name:'第5区', dist:20.8, from:'小田原', to:'箱根町', env:'曇 2.4℃ / 強風 4.8m', landmark:'箱根山・鳥居', baseSec:4240 },
+      { id:6, leg:'復路', name:'第6区', dist:20.8, from:'箱根町', to:'小田原', env:'晴 1.6℃ / 冷風 3.2m', landmark:'蘆之湖・山下り', baseSec:3470 },
+      { id:7, leg:'復路', name:'第7区', dist:21.3, from:'小田原', to:'平塚', env:'晴 6.8℃ / 北風 2.0m', landmark:'二宮・湘南', baseSec:3720 },
+      { id:8, leg:'復路', name:'第8区', dist:21.4, from:'平塚', to:'戸塚', env:'晴 9.5℃ / 東南東 1.8m', landmark:'湘南・遊行寺坂', baseSec:3810 },
+      { id:9, leg:'復路', name:'第9区', dist:23.1, from:'戸塚', to:'鶴見', env:'晴 10.2℃ / 南風 2.2m', landmark:'権太坂・横浜港', baseSec:4060 },
+      { id:10, leg:'復路', name:'第10区', dist:23.0, from:'鶴見', to:'大手町', env:'晴 10.8℃ / 北風 1.6m', landmark:'六郷橋・皇居', baseSec:4100 }
+    ];
+
+    function getSlopeAt(secId, prog) {
+      const p = Math.max(0, Math.min(1, prog));
+      switch (secId) {
+        case 1:
+          if (p > 0.72 && p < 0.84) return Math.sin(((p - 0.72) / 0.12) * Math.PI) * 0.42;
+          if (p >= 0.84 && p < 0.94) return -Math.sin(((p - 0.84) / 0.10) * Math.PI) * 0.38;
+          return 0;
+        case 2:
+          if (p > 0.56 && p < 0.78) return 0.58 * Math.sin(((p - 0.56) / 0.22) * Math.PI);
+          if (p > 0.82 && p < 0.95) return 0.25 * Math.sin(((p - 0.82) / 0.13) * Math.PI);
+          return Math.sin(p * Math.PI * 3) * 0.1;
+        case 3: return -0.10 + Math.sin(p * Math.PI * 4) * 0.08;
+        case 4:
+          if (p > 0.42 && p < 0.56) return 0.32 * Math.sin(((p - 0.42) / 0.14) * Math.PI);
+          return Math.sin(p * Math.PI * 5) * 0.16;
+        case 5: return p < 0.80 ? 0.88 + Math.sin(p * 12) * 0.12 : -0.32;
+        case 6: return p < 0.78 ? -0.92 + Math.sin(p * 12) * 0.08 : 0.05;
+        case 7: return Math.sin(p * Math.PI * 4) * 0.14;
+        case 8:
+          if (p > 0.65 && p < 0.85) return 0.48 * Math.sin(((p - 0.65) / 0.20) * Math.PI);
+          return 0.05 + Math.sin(p * Math.PI * 3) * 0.08;
+        case 9:
+          if (p > 0.20 && p < 0.40) return -0.45 * Math.sin(((p - 0.20) / 0.20) * Math.PI);
+          return -0.06 + Math.sin(p * Math.PI * 4) * 0.09;
+        case 10:
+          if (p > 0.14 && p < 0.26) return 0.40 * Math.sin(((p - 0.14) / 0.12) * Math.PI);
+          if (p >= 0.26 && p < 0.36) return -0.36 * Math.sin(((p - 0.26) / 0.10) * Math.PI);
+          return 0;
+        default: return 0;
+      }
+    }
+
+    function parseList(teamId, str, basePower) {
+      return str.split(',').map((raw, i) => {
+        const m = raw.trim().match(/^(.+)\((\d)\)$/);
+        const name = m ? m[1] : raw.trim();
+        const grade = m ? Number(m[2]) : 2;
+        const spec = i === 4 ? '爬坡' : i === 5 ? '下坡' : i === 1 ? '王牌' : (i === 0 || i === 2 ? '高速' : '穩健');
+        const bonus = (i === 1 || i === 4) ? 2 : 0;
+        const rating = Math.max(82, Math.min(99, basePower + bonus + (i % 3) - 1));
+        const shoeIndex = hashShoeIndex(teamId, name);
+        return { name, grade, spec, rating, shoeIndex };
+      });
+    }
+
+    const TEAMS_DATA = [
+      { id:'aoyama', name:'青山學院大', short:'青学', color:'#009944', color2:'#006e31', sash:'#ffffff', seed:true, power:96,
+        rStr:'椙山一颯(2),飯田翔大(3),小河原陽琉(3),鳥井健太(4),松田祐真(2),遠藤大成(3),松田煌希(3),上野山拳士朗(2),佐藤愛斗(3),中村海斗(4)',
+        sStr:'平松享祐(4),黒田然(3),石川浩輝(2),櫨元優馬(2),前川竜之将(2),古川陽樹(1)' },
+      { id:'kokugakuin', name:'國學院大', short:'國學院', color:'#4B2E83', color2:'#331e59', sash:'#e6b800', seed:true, power:95,
+        rStr:'浅野結太(3),森松彩夢(1),辻原輝(4),野田顕臣(2),髙石樹(2),鼻野木悠翔(3),古井海成(2),大槻駿斗(3),尾熊迅斗(3),丸山展(1)',
+        sStr:'後村光星(4),田中愛睦(4),野中恒亨(4),吉田蔵之介(4),飯國新太(3),五十嵐新太(1)' },
+      { id:'juntendo', name:'順天堂大', short:'順天堂', color:'#C8102E', color2:'#910b21', sash:'#ffffff', seed:true, power:94,
+        rStr:'大下智矢(2),吉岡大翔(4),井上朋哉(2),松尾和真(2),小林侑世(4),三宅勇希(3),永原颯磨(3),石井啓太(4),村松翼(4),谷本昂士郎(3)',
+        sStr:'古川達也(4),池間凛斗(3),今井悠貴(3),玉目陸(3),山本悠(3),安田怜生(2)' },
+      { id:'waseda', name:'早稻田大', short:'早稲田', color:'#8E1728', color2:'#630f1b', sash:'#ffffff', seed:true, power:95,
+        rStr:'本田桜二郎(1),鈴木琉胤(2),多田真(2),増子陽太(1),工藤慎作(4),山﨑一吹(4),山田晃央(2),若狭奏汰(1),小平敦之(4),瀬間元輔(3)',
+        sStr:'大和田春(3),山口竣平(3),吉倉ナヤブ直希(3),堀野正太(2),上杉敦史(1),新妻遼己(1)' },
+      { id:'chuo', name:'中央大', short:'中央', color:'#D70022', color2:'#9c0018', sash:'#ffffff', seed:true, power:95,
+        rStr:'濵口大和(2),池田慶次郎(3),本間颯(4),岡田開成(3),長谷川大翔(2),並川颯太(3),田原琥太郎(3),栗村凌(1),佐藤大介(3),原田望睦(3)',
+        sStr:'後藤琉太朗(4),佐藤蓮(4),柴田大地(4),藤田大智(4),三宅悠斗(2),末田唯久海(1)' },
+      { id:'komazawa', name:'駒澤大', short:'駒澤', color:'#6D3A9C', color2:'#4a256e', sash:'#ffffff', seed:true, power:94,
+        rStr:'上岡煌(2),土間董哉(1),鈴木大翔(1),林晄生(3),安原海晴(4),小沼虎白(1),谷中晴(3),小松聖(4),新谷倖生(4),村上響(4)',
+        sStr:'植阪嶺児(4),小山翔也(4),桑田駿介(3),牟田凜太(2),池谷陸斗(1),今村仁(1)' },
+      { id:'josai', name:'城西大', short:'城西', color:'#F2C900', color2:'#b59600', sash:'#111111', seed:true, power:92,
+        rStr:'橋本健市(3),柴田侑(4),渡邉勇利(2),熊井志岳(4),村木風舞(3),田村亘之介(2),大場崇義(3),小田伊織(4),村尾恭輔(2),三宅駿(3)',
+        sStr:'中島巨翔(4),小林竜輝(3),藤本陸(2),岸本晟(1),鶴留唯月(1),アロン・ルト(1)' },
+      { id:'soka', name:'創価大', short:'創価', color:'#0055A4', color2:'#003b73', sash:'#e60012', seed:true, power:92,
+        rStr:'織橋巧(4),西山修平(3),齊藤大空(4),村上遵世(1),迫紘太(3),齋藤一筋(3),田村幸太(1),保芦摩比呂(1),有馬貫太(3),山本菖蒲(2)',
+        sStr:'小池莉希(4),スティーブン・ムチーニ(4),石丸修那(3),榎木凜太朗(3),山口翔輝(3),菅野元太(1)' },
+      { id:'teikyo', name:'帝京大', short:'帝京', color:'#E60012', color2:'#a6000d', sash:'#002b5c', seed:true, power:91,
+        rStr:'設楽琉惺(3),楠岡由浩(4),佐藤誠悟(3),原悠太(4),浅川侑大(4),廣田陸(4),耒田晴登(3),中村漣(1),谷口颯太(4),浅野智仁(4)',
+        sStr:'花井日友雅(4),小林咲冴(3),松井一(3),落合智優(1),福島命(1),松尾航希(1)' },
+      { id:'nihon', name:'日本大', short:'日大', color:'#E64B73', color2:'#b32d50', sash:'#ffffff', seed:true, power:91,
+        rStr:'山口彰太(4),シャドラック・キップケメイ(4),石川悠斗(3),木村恭也(1),川野陸翔(1),髙澤颯(1),高田眞朋(4),奥村櫂陸(2),𣘺本櫂知(3),後藤玄樹(2)',
+        sStr:'天野啓太(4),山口聡太(4),長澤辰朗(3),安濃佑真(2),首藤海翔(1),七條拓也(1)' },
+      { id:'toyo', name:'東洋大', short:'東洋', color:'#1A2B4C', color2:'#0f1a2e', sash:'#ffffff', seed:false, power:91,
+        rStr:'松井海斗(3),宮崎優(3),迎暖人(3),濵中尊(4),木村隆晴(2),内堀勇(3),生天目温(2),世利雄太(1),小野真和(2),薄根大河(4)',
+        sStr:'倉本晃羽(4),馬場大翔(4),陳内紫音(3),加藤悠凌(1),林柚杏(1),氷見練之介(1)' },
+      { id:'chugaku', name:'中央学院大', short:'中央学院', color:'#4A2575', color2:'#31174f', sash:'#ffffff', seed:false, power:90,
+        rStr:'米田昂太(3),市川大世(4),長部虎太郎(3),徳善龍(3),小川優晴(2),日数谷隼人(3),西手新陽(2),佐藤悠斗(1),一ノ瀬慎太(2),保坂航平(3)',
+        sStr:'林愛斗(4),長友英吾(3),三代田宏太朗(3),山中航太(3),佐藤祐介(2),吉田翔真(1)' },
+      { id:'tokai', name:'東海大', short:'東海', color:'#0066B3', color2:'#00467a', sash:'#ffffff', seed:false, power:90,
+        rStr:'近藤寿樹(1),永本脩(4),矢口陽太(4),藤田悠(4),岩根正悟(3),松山唯人(2),杉浦柊人(4),佐伯優月(1),鷲野遥都(2),平井璃空(3)',
+        sStr:'可児悠貴(4),南坂柚汰(4),佐野鈴太(3),中野純平(3),水野夢大(3),松山優太(2)' },
+      { id:'senshu', name:'専修大', short:'専修', color:'#006438', color2:'#004526', sash:'#ffffff', seed:false, power:89,
+        rStr:'丹柊太郎(4),サミュエル・ガユ(1),上山詩樹(4),平松龍青(4),安斎陸久(2),佐藤瑞城(1),西野寛太郎(1),具志堅一斗(4),水津智哉(3),佐藤陸(4)',
+        sStr:'和田晴之(4),田口萩太(3),中西慶士郎(3),西岳政宗(3),ダンカン・マイナ(3),向田泰誠(2)' },
+      { id:'tonodai', name:'東京農業大', short:'東農大', color:'#1F7A3E', color2:'#14542a', sash:'#f2c900', seed:false, power:89,
+        rStr:'栗本航希(4),前田和摩(4),井坂光(2),植月俊太(4),藤谷海空斗(2),山内悠良(3),菅原匠人(3),野田修人(1),川上温(3),渡邉有翔(4)',
+        sStr:'生田鼓太郎(3),菅野優空(3),渡邉輝翔(3),服部司(2),森本守勇(2),下森実直(1)' },
+      { id:'yamanashi', name:'山梨学院大', short:'山梨学院', color:'#003893', color2:'#002561', sash:'#ffffff', seed:false, power:89,
+        rStr:'和田瑛登(4),ブライアン・キピエゴ(4),占部大和(4),平井翼(4),松岡一星(3),小丸統玄(1),傳法谷元(4),阿部紘也(3),三輪生(1),丹野和馬(2)',
+        sStr:'南葉聖琥(4),土生慶人(4),高橋楓河(3),綱本幸栄(3),森田清(2),サイモン・レセイオ(1)' },
+      { id:'daito', name:'大東文化大', short:'大東文化', color:'#006940', color2:'#00472b', sash:'#ffdd00', seed:false, power:89,
+        rStr:'近江亮(1),和田麻里(4),棟方一楽(4),藤原幹大(4),上田翔大(2),若林司(1),中澤真大(3),野﨑想(3),庄司瑞輝(4),清水雄翔(3)',
+        sStr:'西村悠誠(4),大濱逞真(3),松浦輝仁(3),菅﨑大翔(2),鈴木要(2),小野玲央(1)' },
+      { id:'kanagawa', name:'神奈川大', short:'神奈川', color:'#0047AB', color2:'#003075', sash:'#ffffff', seed:false, power:88,
+        rStr:'北村海智(1),上田航大(3),木村駿太(2),佐藤柊斗(1),鈴木富大(1),大岩蓮(4),由井蓮(1),三原涼雅(4),花井創(4),牛嶋勇斗(2)',
+        sStr:'新妻玲旺(4),平川瑠星(4),森稜真(4),豊川滉大(1),新妻昂己(1),山崎碧葉(1)' },
+      { id:'nittai', name:'日本体育大', short:'日体大', color:'#0078B7', color2:'#005380', sash:'#e60012', seed:false, power:88,
+        rStr:'夏見虹郎(2),佐藤大和(3),山本琉生(2),𠮷田黎大(4),永見進之介(3),山上勇希(3),星野愁(1),大島脩太(4),國井飛慎(3),天瀬海斗(4)',
+        sStr:'荻野桂輔(3),樋村銀河(3),大宮健治(2),水津勇人(2),野手駈(2),間瀬凌成(1)' },
+      { id:'hosei', name:'法政大', short:'法政', color:'#F37021', color2:'#b54f12', sash:'#002266', seed:false, power:89,
+        rStr:'加庭翔太(3),野田晶斗(4),岩上貴徳(2),古川一琉(1),福田大馳(3),湯田陽平兵(4),大枝颯太(2),深田健斗(3),梅本陸翔(1),青手木陽太(3)',
+        sStr:'重山弘徳(4),田井中悠成(4),野﨑翔太郎(4),平井蒼大(4),星野泰地(4),平山櫂吏(3)' },
+      { id:'alliance', name:'関東学生連合', short:'学生連合', color:'#5B6770', color2:'#3d464d', sash:'#ffffff', seed:false, power:85,
+        rStr:'阿部宥人(2),佐野颯人(4),成沢翔英(3),小林晴琉(2),島居優成(3),尾島樹(3),小柴裕士郎(3),有川紘樹(4),山中寿世夢(4),大橋正昊(4)',
+        sStr:'木村楓斗(4),髙橋歩夢(4),橋本将汰(4),木村創(2),西澤匡哉(2),細川士禾(2)' }
+    ].map(t => ({
+      ...t,
+      roster: parseList(t.id, t.rStr, t.power),
+      subs: parseList(t.id, t.sStr, t.power - 1)
+    }));
+
+    let selectedTeamId = 'waseda';
+    let lineup = [], subs = [], subUsedDay = 0, subUsedTotal = 0;
+    let pickType = null, pickIdx = -1;
+
+    let state = 'title', paused = false, speedMult = 1;
+    let teams = [], playerTeam = null;
+    let sectionIndex = 0, raceTimeSec = 0, sectionStartTimeSec = 0;
+    let shoutLeft = 5, activeShoutBuff = 0, activeShoutType = '';
+    let gelLeft = 3, waterGiven45 = false, waterGiven75 = false, waterToastTimer = 0;
+    let paceMode = 1, playerStamina = 100, playerBoost = 0, isDrafting = false;
+    let prevRank = 1, rankUpTimer = 0;
+    let sectionWinners = [];
+    let relayActive = false, relayTimer = 0, relayTriggered = false, relayInRunner = null, relayOutRunner = null;
+    let eventActive = false, eventQueue = [], snowOn = false;
+
+    const DEFAULT_TUNE = {
+      torsoLean: 0.16, bounceAmp: 5.5, backKick: 1.0, armSwing: 1.0,
+      shoeScale: 0.92, stackHeight: 1.0, rockerAngle: 0.18
+    };
+    const tune = { ...DEFAULT_TUNE };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = window.innerWidth, H = window.innerHeight;
+    let scrollDist = 0, runPhase = 0, lastFrame = 0;
+
+    const snowParticles = Array.from({ length: 65 }, () => ({
+      x: Math.random(), y: Math.random(),
+      v: 0.25 + Math.random() * 0.45,
+      s: 2 + (Math.random() > 0.6 ? 2 : 0)
+    }));
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function smoothstep(t) { t = clamp01(t); return t * t * (3 - 2 * t); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function lerpColor(hexA, hexB, t) {
+      const a = parseInt(hexA.slice(1), 16), b = parseInt(hexB.slice(1), 16);
+      const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+      const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+      return `rgb(${Math.round(lerp(ar, br, t))},${Math.round(lerp(ag, bg, t))},${Math.round(lerp(ab, bb, t))})`;
+    }
+    function cumDistToSec(idx) { let s = 0; for (let i = 0; i < idx; i++) s += SECTIONS[i].dist; return s; }
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function fmtPace(secPerKm) {
+      const s = Math.max(120, Math.round(secPerKm));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function fmtGap(sec) {
+      if (sec < 1) return 'TOP';
+      const s = Math.floor(sec);
+      return `+${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function setTicker(msg) {
+      const el = document.getElementById('tickerText');
+      if (el) el.textContent = msg;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      if (id) document.getElementById(id).classList.add('active');
+      document.getElementById('hud').classList.toggle('active', id === null);
+    }
+
+    function renderTeamSelect() {
+      const grid = document.getElementById('teamGrid');
+      grid.innerHTML = '';
+      TEAMS_DATA.forEach(t => {
+        const pct = Math.round(((t.power - 80) / 20) * 100);
+        const card = document.createElement('div');
+        card.className = 'team-card' + (t.id === selectedTeamId ? ' selected' : '');
+        card.innerHTML = `
+          <div class="team-card-bar" style="background:${t.color};"></div>
+          <div class="team-card-body">
+            <div class="team-card-top">
+              <span class="team-card-name">${t.name}</span>
+              <span class="team-card-tag ${t.seed ? 'seed' : ''}">${t.seed ? 'シード' : '予選/連合'}</span>
+            </div>
+            <div class="team-card-meta">綜合評分 <strong>${t.power}</strong> ｜ 2区 ${t.roster[1].name}</div>
+            <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:${pct}%;"></div></div>
+          </div>`;
+        card.onclick = () => {
+          sfxClick();
+          selectedTeamId = t.id;
+          document.documentElement.style.setProperty('--team-color', t.color);
+          document.getElementById('selectedTeamSummary').textContent = `已選：${t.name}（綜合評分 ${t.power}）`;
+          renderTeamSelect();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    function openLineup() {
+      const t = TEAMS_DATA.find(x => x.id === selectedTeamId);
+      lineup = t.roster.map(r => ({ ...r }));
+      subs = t.subs.map(r => ({ ...r }));
+      subUsedDay = 0; subUsedTotal = 0; pickType = null; pickIdx = -1;
+      document.documentElement.style.setProperty('--team-color', t.color);
+      document.getElementById('lineupBadge').textContent = t.short;
+      document.getElementById('lineupBadge').style.background = t.color;
+      document.getElementById('lineupTitle').textContent = `${t.name} — 區間登錄`;
+      renderLineup();
+      showScreen('lineupScreen');
+    }
+
+    function renderLineup() {
+      document.getElementById('lineupSubQuota').textContent = `當日換人額度：單日 ${subUsedDay}/4 人 ｜ 合計 ${subUsedTotal}/6 人`;
+      const grid = document.getElementById('lineupGrid');
+      grid.innerHTML = '';
+      lineup.forEach((r, idx) => {
+        const sec = SECTIONS[idx];
+        const slot = document.createElement('div');
+        slot.className = 'lineup-slot' + (pickType === 'main' && pickIdx === idx ? ' picking' : '');
+        slot.innerHTML = `
+          <div class="slot-header"><span>${sec.leg} ${sec.name} (${sec.dist}km)</span><span>能力 ${r.rating}</span></div>
+          <div class="slot-name">${r.name} <span style="font-size:11px;color:var(--text-dim);">(${r.grade})</span></div>
+          <div class="slot-tags"><span class="spec-tag">${r.spec}</span><span class="spec-tag" style="color:#9aa5b1;">${sec.from}→${sec.to}</span></div>`;
+        slot.onclick = () => handleLineupClick('main', idx);
+        grid.appendChild(slot);
+      });
+
+      const sGrid = document.getElementById('subsGrid');
+      sGrid.innerHTML = '';
+      subs.forEach((r, idx) => {
+        const slot = document.createElement('div');
+        slot.className = 'sub-slot' + (pickType === 'sub' && pickIdx === idx ? ' picking' : '');
+        slot.textContent = `${r.name} (${r.grade}) • 能力 ${r.rating}`;
+        slot.onclick = () => handleLineupClick('sub', idx);
+        sGrid.appendChild(slot);
+      });
+    }
+
+    function handleLineupClick(type, idx) {
+      sfxClick();
+      if (!pickType) {
+        pickType = type; pickIdx = idx;
+        document.getElementById('lineupTip').textContent = `已選取 ${type === 'main' ? lineup[idx].name : subs[idx].name}，請點另一位互換/替換`;
+      } else if (pickType === type && pickIdx === idx) {
+        pickType = null; pickIdx = -1;
+        document.getElementById('lineupTip').textContent = '已取消選取';
+      } else if (pickType === 'main' && type === 'main') {
+        [lineup[pickIdx], lineup[idx]] = [lineup[idx], lineup[pickIdx]];
+        pickType = null; pickIdx = -1;
+        document.getElementById('lineupTip').textContent = '已完成區間棒次互換！';
+      } else {
+        if (subUsedDay >= 4 || subUsedTotal >= 6) {
+          document.getElementById('lineupTip').textContent = '已達當日換人上限（單日4人／合計6人）';
+          pickType = null; pickIdx = -1;
+          renderLineup();
+          return;
+        }
+        const sIdx = pickType === 'sub' ? pickIdx : idx;
+        const mIdx = pickType === 'main' ? pickIdx : idx;
+        [lineup[mIdx], subs[sIdx]] = [subs[sIdx], lineup[mIdx]];
+        subUsedDay++; subUsedTotal++;
+        pickType = null; pickIdx = -1;
+        document.getElementById('lineupTip').textContent = `已完成當日換人：${lineup[mIdx].name} 投入 ${SECTIONS[mIdx].name}！`;
+      }
+      renderLineup();
+    }
+
+    function startRace() {
+      sfxStart(); showScreen(null);
+      state = 'racing'; paused = false; speedMult = 1;
+      sectionIndex = 0; raceTimeSec = 0; sectionStartTimeSec = 0;
+      shoutLeft = 5; activeShoutBuff = 0; paceMode = 1;
+      gelLeft = 3; waterGiven45 = false; waterGiven75 = false; waterToastTimer = 0;
+      playerStamina = 100; playerBoost = 0; isDrafting = false;
+      rankUpTimer = 0;
+      relayActive = false; relayTimer = 0; relayTriggered = false; eventActive = false; snowOn = false;
+      sectionWinners = [];
+
+      const evPool = [
+        { sec: 2, prog: 0.48, tag: '天候突變', title: '湘南海岸強勁逆風', desc: '海風風速驟升至 7.2m/s，領跑消耗明顯加劇。',
+          a: ['躲在集團省力', '體力 +14%，配速微降', () => { playerStamina = Math.min(100, playerStamina + 14); paceMode = 0; updatePaceButtons(); }],
+          b: ['強硬頂風推進', '速度提升 6s，體力 -10%', () => { playerBoost = 6; playerStamina = Math.max(10, playerStamina - 10); }] },
+        { sec: 4, prog: 0.42, tag: '箱根気象警報', title: '箱根山驟降大雪', desc: '標高飆升，路面薄雪與低溫導致體溫急速下降。',
+          a: ['壓低配速穩住核心', '體力 +16%，避免失速', () => { snowOn = true; playerStamina = Math.min(100, playerStamina + 16); paceMode = 0; updatePaceButtons(); }],
+          b: ['乘勢變速拉開對手', '短暫爆發 7s，體力 -12%', () => { snowOn = true; playerBoost = 7; playerStamina = Math.max(10, playerStamina - 12); }] },
+        { sec: 5, prog: 0.55, tag: '突發狀況', title: '高速下坡左膝警訊', desc: '6區連續急坡衝擊膝蓋，需要立即做出戰術判斷。',
+          a: ['縮小步幅保護膝蓋', '體力 +12%，配速略降', () => { playerStamina = Math.min(100, playerStamina + 12); paceMode = 1; updatePaceButtons(); }],
+          b: ['賭一把全力俯衝', '速度大增 6s，體力 -14%', () => { playerBoost = 6.5; playerStamina = Math.max(10, playerStamina - 14); }] }
+      ];
+      eventQueue = [evPool[Math.random() < 0.5 ? 0 : 2], evPool[1]];
+      teams = TEAMS_DATA.map((t, tIdx) => {
+        const isPlayer = t.id === selectedTeamId;
+        const roster = isPlayer ? lineup.map(r => ({ ...r })) : t.roster.map(r => ({ ...r }));
+        return {
+          id: t.id, name: t.name, short: t.short, color: t.color, color2: t.color2, sash: t.sash,
+          isPlayer, roster, power: t.power,
+          distKm: 0, outwardSec: 0, returnSec: 0, legSplits: [], kuriage: false, curPace: 175,
+          aiSeed: (tIdx + 1) * 1.37,
+          aiStamina: 100,
+          aiSurgeTimer: 0,
+          aiGelLeft: 2,
+          aiWater45: false,
+          aiWater75: false,
+          aiDrafting: false
+        };
+      });
+      playerTeam = teams.find(t => t.isPlayer);
+      prevRank = TEAMS_DATA.findIndex(t => t.id === selectedTeamId) + 1;
+      document.getElementById('rcColor').style.background = playerTeam.color;
+      document.getElementById('shoutCountLabel').textContent = `喊話 ${shoutLeft}/5`;
+      document.getElementById('shoutGo').disabled = false;
+      document.getElementById('shoutChase').disabled = false;
+      document.getElementById('shoutCalm').disabled = false;
+      document.getElementById('btnGel').disabled = false;
+      document.getElementById('btnGel').textContent = `補膠 ${gelLeft}/3`;
+      document.getElementById('waterToast').classList.remove('active');
+      document.getElementById('btnSpeed1').classList.add('active');
+      document.getElementById('btnSpeed2').classList.remove('active');
+      document.getElementById('btnPause').classList.remove('active');
+      document.getElementById('btnPause').textContent = 'PAUSE';
+      updatePaceButtons();
+      updateRunnerCard();
+      setTicker('第103回東京箱根間往復大学駅伝競走、全21チームが大町読売新聞社前をスタート！');
+    }
+
+    function updatePaceButtons() {
+      document.querySelectorAll('.btn-pace').forEach(b => b.classList.toggle('active', Number(b.dataset.pace) === paceMode));
+    }
+    function updateRunnerCard() {
+      const sec = SECTIONS[sectionIndex], r = playerTeam.roster[sectionIndex];
+      const shoe = SHOE_MODELS[r.shoeIndex];
+      document.getElementById('rcSchool').textContent = `${playerTeam.name} • ${sec.name} ${sec.landmark}`;
+      document.getElementById('rcName').textContent = `${r.name} (${r.grade})`;
+      document.getElementById('rcShoes').textContent = shoe.name;
+    }
+
+    function startRelayAnimation() {
+      relayActive = true;
+      relayTimer = 2.6;
+      relayInRunner = playerTeam.roster[sectionIndex];
+      relayOutRunner = playerTeam.roster[sectionIndex + 1] || relayInRunner;
+      const isDay2Start = (sectionIndex === 4);
+      const banner = document.getElementById('relayBanner');
+      if (isDay2Start) {
+        banner.style.borderLeftColor = '#e6b800';
+        document.getElementById('rbMain').textContent = '往路ゴール / 復路スタート！';
+        document.getElementById('rbSub').textContent = `箱根蘆之湖・第6区 出發｜${relayOutRunner.name} (${playerTeam.short})`;
+        sfxStart();
+        setTicker(`【復路スタート】${playerTeam.short}・${relayOutRunner.name} が箱根・芦ノ湖から勢いよく出発！`);
+      } else {
+        banner.style.borderLeftColor = playerTeam.kuriage ? '#e60012' : playerTeam.color;
+        document.getElementById('rbMain').textContent = playerTeam.kuriage ? '繰り上げスタート' : 'タスキリレー！';
+        document.getElementById('rbSub').textContent = `${SECTIONS[sectionIndex + 1].from}中継所｜${relayInRunner.name} → ${relayOutRunner.name}`;
+        sfxRelay(!playerTeam.kuriage);
+        setTicker(`【中継所】${playerTeam.short}・${relayInRunner.name}から${relayOutRunner.name}へタスキリレー！`);
+      }
+      banner.classList.add('active');
+    }
+
+    function triggerEvent(ev) {
+      eventActive = true;
+      document.getElementById('evTag').textContent = ev.tag;
+      document.getElementById('evTitle').textContent = ev.title;
+      document.getElementById('evDesc').textContent = ev.desc;
+      document.getElementById('evATitle').textContent = ev.a[0];
+      document.getElementById('evASub').textContent = ev.a[1];
+      document.getElementById('evBTitle').textContent = ev.b[0];
+      document.getElementById('evBSub').textContent = ev.b[1];
+      document.getElementById('evChoiceA').onclick = () => { sfxClick(); ev.a[2](); eventActive = false; document.getElementById('eventOverlay').classList.remove('active'); };
+      document.getElementById('evChoiceB').onclick = () => { sfxClick(); ev.b[2](); eventActive = false; document.getElementById('eventOverlay').classList.remove('active'); };
+      document.getElementById('eventOverlay').classList.add('active');
+    }
+
+    function finishRace() {
+      state = 'results'; showScreen('resultsScreen');
+      const RECORD_SEC = 38254;
+      const sorted = [...teams].sort((a, b) => (a.outwardSec + a.returnSec) - (b.outwardSec + b.returnSec));
+      const pRank = sorted.findIndex(t => t.isPlayer) + 1;
+      const pTotal = playerTeam.outwardSec + playerTeam.returnSec;
+      const isNewRecord = pTotal < RECORD_SEC;
+      const isPlayerAlliance = playerTeam.id === 'alliance';
+      document.getElementById('resSchoolLabel').textContent = playerTeam.name + (isNewRecord ? ' ★ 大会新記録!' : '');
+      document.getElementById('resRankBig').textContent = `第 ${pRank} 位` + (isPlayerAlliance ? ' (オープン参加)' : (pRank <= 10 ? ' (シード権獲得)' : ''));
+      document.getElementById('resOutward').textContent = fmtTime(playerTeam.outwardSec);
+      document.getElementById('resReturn').textContent = fmtTime(playerTeam.returnSec);
+      document.getElementById('resTotal').textContent = fmtTime(pTotal) + (isNewRecord ? ' NEW' : '');
+      document.getElementById('resultsHero').style.borderLeftColor = playerTeam.color;
+
+      const tb = document.getElementById('resTeamBody');
+      tb.innerHTML = '';
+      sorted.forEach((t, i) => {
+        const tot = t.outwardSec + t.returnSec;
+        const recTag = tot < RECORD_SEC ? ' <span class="seed-badge" style="background:#e6b800;color:#0b0f13;">新記録</span>' : '';
+        const isAlliance = t.id === 'alliance';
+        const seedBadge = isAlliance
+          ? '<span class="seed-badge" style="background:#5b6770;color:#fff;">オープン</span>'
+          : `<span class="seed-badge ${i<10?'':'no'}">${i<10?'シード':'予選会'}</span>`;
+        const tr = document.createElement('tr');
+        if (t.isPlayer) tr.className = 'is-player';
+        tr.innerHTML = `<td>${i+1}</td><td><span style="display:inline-block;width:8px;height:12px;background:${t.color};vertical-align:middle;margin-right:6px;"></span>${t.name}</td><td>${fmtTime(t.outwardSec)}</td><td>${fmtTime(t.returnSec)}</td><td>${fmtTime(tot)}${recTag}</td><td>${seedBadge}</td>`;
+        tb.appendChild(tr);
+      });
+      const sb = document.getElementById('resSecBody');
+      sb.innerHTML = '';
+      sectionWinners.forEach(w => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${w.secName}</td><td>${w.dist}km</td><td>${w.teamName}</td><td>${w.runnerName}</td><td>${fmtTime(w.time)}</td>`;
+        sb.appendChild(tr);
+      });
+    }
+
+    function stepSim(dt) {
+      if (state !== 'racing' || paused || eventActive) return;
+      const scaledDt = dt * speedMult;
+      const sec = SECTIONS[sectionIndex];
+      const simDt = scaledDt * (sec.baseSec / 30);
+      raceTimeSec += simDt;
+
+      if (activeShoutBuff > 0) activeShoutBuff = Math.max(0, activeShoutBuff - scaledDt);
+      if (playerBoost > 0) playerBoost = Math.max(0, playerBoost - scaledDt);
+      if (rankUpTimer > 0) {
+        rankUpTimer = Math.max(0, rankUpTimer - dt);
+        document.getElementById('rankUpBadge').classList.toggle('active', rankUpTimer > 0);
+      }
+      if (waterToastTimer > 0) {
+        waterToastTimer = Math.max(0, waterToastTimer - dt);
+        document.getElementById('waterToast').classList.toggle('active', waterToastTimer > 0);
+      }
+
+      if (relayActive) {
+        relayTimer -= dt;
+        const dPhase = dt * 6.0;
+        runPhase += dPhase;
+        scrollDist += dPhase * 28;
+        if (relayTimer <= 0) {
+          relayActive = false;
+          document.getElementById('relayBanner').classList.remove('active');
+          playerBoost = 3.2;
+        }
+        return;
+      }
+
+      const secStart = cumDistToSec(sectionIndex);
+      const pSecProg = clamp01((playerTeam.distKm - secStart) / sec.dist);
+      const curSlope = getSlopeAt(sec.id, pSecProg);
+
+      if (!waterGiven45 && pSecProg >= 0.45) {
+        waterGiven45 = true;
+        playerStamina = Math.min(100, playerStamina + 18);
+        waterToastTimer = 2.0;
+        document.getElementById('waterToast').textContent = '給水站 (10km) +18%';
+        document.getElementById('waterToast').classList.add('active');
+        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 順利拿到水瓶，體力回復 +18%！`);
+      }
+      if (!waterGiven75 && pSecProg >= 0.75) {
+        waterGiven75 = true;
+        playerStamina = Math.min(100, playerStamina + 18);
+        waterToastTimer = 2.0;
+        document.getElementById('waterToast').textContent = '給水站 (15km) +18%';
+        document.getElementById('waterToast').classList.add('active');
+        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 進行終盤給水，體力回復 +18%！`);
+      }
+
+      for (let i = eventQueue.length - 1; i >= 0; i--) {
+        const ev = eventQueue[i];
+        if (ev.sec === sectionIndex && pSecProg >= ev.prog) { eventQueue.splice(i, 1); triggerEvent(ev); return; }
+      }
+
+      isDrafting = false;
+      for (const o of teams) {
+        if (!o.isPlayer && o.distKm - playerTeam.distKm > 0.005 && o.distKm - playerTeam.distKm < 0.22) {
+          isDrafting = true;
+          break;
+        }
+      }
+
+      let drain = paceMode === 2 ? 5.2 : paceMode === 1 ? 1.85 : 0.95;
+      if (isDrafting) drain *= 0.75;
+      if (activeShoutBuff > 0 && activeShoutType === 'calm') drain = -5.5;
+      if (curSlope > 0.45) drain *= 1.18;
+      else if (curSlope < -0.45 && paceMode !== 2) drain *= 0.35;
+      playerStamina = Math.max(0, Math.min(100, playerStamina - drain * scaledDt));
+
+      const leaderDist = Math.max(...teams.map(t => t.distKm));
+      teams.forEach(t => {
+        const r = t.roster[sectionIndex];
+        const baseSpd = sec.dist / sec.baseSec;
+        let mult;
+        if (t.isPlayer) {
+          mult = 0.94 + (r.rating - 85) * 0.0085 + Math.sin(raceTimeSec * 0.008 + r.rating) * 0.012;
+          if (sec.id === 5 && r.spec === '爬坡') mult += 0.045;
+          if (sec.id === 6 && r.spec === '下坡') mult += 0.045;
+          if (sec.id === 2 && r.spec === '王牌') mult += 0.03;
+          mult *= paceMode === 2 ? 1.075 : paceMode === 1 ? 1.01 : 0.965;
+          if (playerStamina < 12) mult *= 0.86; else if (playerStamina < 25) mult *= 0.94;
+          if (playerBoost > 0) mult *= 1.06;
+          if (activeShoutBuff > 0) mult *= activeShoutType === 'go' ? 1.08 : activeShoutType === 'chase' ? 1.065 : 0.97;
+        } else {
+          const aiProg = clamp01((t.distKm - secStart) / sec.dist);
+          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
+          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
+          if (t.aiSurgeTimer > 0) t.aiSurgeTimer = Math.max(0, t.aiSurgeTimer - scaledDt);
+
+          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.14);
+          const gapToLeader = leaderDist - t.distKm;
+          const lateLegSurge = (aiProg > 0.68 && t.aiStamina > 30) || (gapToLeader > 0.25 && gapToLeader < 2.2 && t.aiStamina > 38);
+          if (lateLegSurge && t.aiSurgeTimer <= 0 && ((Math.floor(t.aiSeed * 10) + sectionIndex) % 3 === 0 || aiProg > 0.8)) {
+            t.aiSurgeTimer = 14 + (t.aiSeed % 6);
+          }
+          if (t.aiStamina < 24 && t.aiGelLeft > 0) {
+            t.aiGelLeft--;
+            t.aiStamina = Math.min(100, t.aiStamina + 28);
+          }
+
+          let aiDrain = t.aiSurgeTimer > 0 ? 2.6 : 1.45;
+          if (t.aiDrafting) aiDrain *= 0.76;
+          t.aiStamina = Math.max(0, t.aiStamina - aiDrain * scaledDt);
+
+          const variance = Math.sin(raceTimeSec * 0.004 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.007
+                         + ((t.aiSeed % 1) - 0.5) * 0.008;
+          mult = 1.020 + (r.rating - 85) * 0.0052 + variance;
+          if (sec.id === 5 && r.spec === '爬坡') mult += 0.022;
+          if (sec.id === 6 && r.spec === '下坡') mult += 0.022;
+          if (sec.id === 2 && r.spec === '王牌') mult += 0.020;
+          if ((sec.id === 1 || sec.id === 3 || sec.id === 9 || sec.id === 10) && r.rating >= 94) mult += 0.012;
+          if (t.aiDrafting && t.aiSurgeTimer <= 0) mult += 0.014;
+          if (t.aiSurgeTimer > 0) mult += 0.052;
+          if (t.aiStamina < 14) mult *= 0.87;
+          t.aiLegElapsed = (t.aiLegElapsed || 0) + simDt;
+        }
+        const spd = baseSpd * mult;
+        t.distKm += spd * simDt;
+        t.curPace = 1 / spd;
+        if ((leaderDist - t.distKm) * 175 > 1200 && sectionIndex >= 3) t.kuriage = true;
+      });
+
+      const pSpdF = Math.max(0.58, 185 / playerTeam.curPace);
+      const dPhase = scaledDt * (8.6 + (pSpdF - 0.8) * 4.4);
+      runPhase += dPhase;
+      const stridePixels = curSlope > 0.45 ? 24 : curSlope < -0.45 ? 36 : 30;
+      scrollDist += dPhase * stridePixels;
+
+      if (snowOn || sectionIndex === 4) {
+        for (const s of snowParticles) { s.x -= scaledDt * s.v * 0.65; s.y += scaledDt * s.v; if (s.y > 1) s.y = 0; if (s.x < 0) s.x = 1; }
+      }
+
+      const remKm = (secStart + sec.dist) - playerTeam.distKm;
+      if (!relayTriggered && remKm <= 0.15 && sectionIndex < 9) {
+        relayTriggered = true;
+        startRelayAnimation();
+      }
+
+      if (playerTeam.distKm >= secStart + sec.dist) {
+        const actualLegSec = Math.max(1, raceTimeSec - sectionStartTimeSec);
+        sectionStartTimeSec = raceTimeSec;
+        const secWinner = [...teams].sort((a, b) => b.distKm - a.distKm)[0];
+        const winTime = Math.max(1, actualLegSec + (playerTeam.distKm - secWinner.distKm) * (actualLegSec / sec.dist));
+        sectionWinners.push({ secName: sec.name, dist: sec.dist, teamName: secWinner.name, runnerName: secWinner.roster[sectionIndex].name, time: winTime });
+        teams.forEach(t => {
+          let legTime;
+          if (t.isPlayer) {
+            legTime = actualLegSec;
+          } else {
+            const gapKm = playerTeam.distKm - t.distKm;
+            const gapSec = gapKm * (t.curPace || (sec.baseSec / sec.dist));
+            const prevTotal = t.outwardSec + t.returnSec;
+            const targetCumulative = raceTimeSec + gapSec;
+            legTime = Math.max(sec.baseSec * 0.88, targetCumulative - prevTotal);
+            t.aiLegElapsed = 0;
+          }
+          t.legSplits.push(legTime);
+          if (sectionIndex < 5) t.outwardSec += legTime;
+          else t.returnSec += legTime;
+        });
+
+        if (sectionIndex >= 9) { finishRace(); return; }
+        sectionIndex++; relayTriggered = false;
+        waterGiven45 = false; waterGiven75 = false;
+        playerStamina = Math.min(100, playerStamina + 72); snowOn = (sectionIndex === 4);
+        teams.forEach(t => {
+          if (!t.isPlayer) {
+            t.aiStamina = Math.min(100, t.aiStamina + 65);
+            t.aiSurgeTimer = 0;
+            t.aiWater45 = false;
+            t.aiWater75 = false;
+          }
+        });
+        updateRunnerCard();
+        setTicker(`【中継所】${SECTIONS[sectionIndex].from}中継所を通過！${SECTIONS[sectionIndex].name} (${SECTIONS[sectionIndex].landmark}) スタート！`);
+      }
+
+      updateHUD(sec, remKm);
+    }
+
+    function updateHUD(sec, remKm) {
+      document.getElementById('hudSecLabel').textContent = `${sec.leg} ${sec.name}`;
+      document.getElementById('hudSecDist').textContent = `${sec.dist.toFixed(1)}km`;
+      document.getElementById('hudClock').textContent = fmtTime(raceTimeSec);
+      document.getElementById('hudRem').textContent = `あと ${Math.max(0, remKm).toFixed(1)}km`;
+      document.getElementById('hudEnv').textContent = snowOn ? '雪 0.4℃ / 強風 6.2m' : sec.env;
+      document.getElementById('hudLandmark').textContent = sec.landmark;
+      document.getElementById('rcPace').textContent = fmtPace(playerTeam.curPace);
+
+      const fill = document.getElementById('staminaFill');
+      fill.style.width = `${playerStamina}%`;
+      fill.style.background = playerStamina > 50 ? '#00a859' : playerStamina > 25 ? '#e6b800' : '#e60012';
+      document.getElementById('draftBadge').classList.toggle('active', isDrafting);
+      document.getElementById('hrBadge').textContent = paceMode === 2 ? 'Z5' : paceMode === 1 ? 'Z3' : 'Z2';
+
+      const sorted = [...teams].sort((a, b) => b.distKm - a.distKm);
+      const leaderDist = sorted[0].distKm;
+      const pRankIdx = sorted.findIndex(t => t.isPlayer);
+      const pRank = pRankIdx + 1;
+      if (pRank < prevRank && raceTimeSec > 10) {
+        rankUpTimer = 2.0;
+        document.getElementById('rankUpBadge').textContent = `↑ 順位アップ (${prevRank}位→${pRank}位)`;
+        document.getElementById('rankUpBadge').classList.add('active');
+        sfxRankUp();
+      }
+      prevRank = pRank;
+
+      const rows = sorted.slice(0, 8).map((t, i) => ({ t, rank: i + 1 }));
+      if (pRankIdx >= 8) rows.push({ t: sorted[pRankIdx], rank: pRank });
+      document.getElementById('standingsList').innerHTML = rows.map(({ t, rank }) => {
+        const gap = (leaderDist - t.distKm) * 175;
+        return `<div class="st-row${t.isPlayer?' is-player':''}${t.kuriage?' kuriage-warn':''}"><div class="st-rank">${rank}</div><div class="st-color" style="background:${t.kuriage?'#ddd':t.color};"></div><div class="st-name">${t.short}</div><div class="st-gap">${t.kuriage?'繰上':fmtGap(gap)}</div></div>`;
+      }).join('');
+
+      updateRouteMap(sorted);
+    }
+
+    const svgOutPath = document.getElementById('svgOutPath');
+    const svgRetPath = document.getElementById('svgRetPath');
+    const outPathLen = svgOutPath ? svgOutPath.getTotalLength() : 0;
+    const retPathLen = svgRetPath ? svgRetPath.getTotalLength() : 0;
+    const OUT_KM = SECTIONS.slice(0, 5).reduce((s, x) => s + x.dist, 0);
+    const RET_KM = SECTIONS.slice(5).reduce((s, x) => s + x.dist, 0);
+
+    function getRoutePoint(distKm) {
+      const d = Math.max(0, Math.min(OUT_KM + RET_KM, distKm));
+      if (d <= OUT_KM && svgOutPath) {
+        const pt = svgOutPath.getPointAtLength((d / OUT_KM) * outPathLen);
+        return [pt.x, pt.y];
+      }
+      if (svgRetPath) {
+        const pt = svgRetPath.getPointAtLength(clamp01((d - OUT_KM) / RET_KM) * retPathLen);
+        return [pt.x, pt.y];
+      }
+      return [22, 25];
+    }
+
+    function updateRouteMap(sorted) {
+      const pDot = document.getElementById('routePlayerDot');
+      const aiGroup = document.getElementById('routeAiDots');
+      if (!pDot || !aiGroup || !playerTeam) return;
+      const [px, py] = getRoutePoint(playerTeam.distKm);
+      pDot.setAttribute('cx', px.toFixed(1));
+      pDot.setAttribute('cy', py.toFixed(1));
+      pDot.setAttribute('fill', playerTeam.color);
+      const topAi = sorted.filter(t => !t.isPlayer).slice(0, 3);
+      aiGroup.innerHTML = topAi.map(t => {
+        const [ax, ay] = getRoutePoint(t.distKm);
+        return `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="2.6" fill="${t.color}" opacity="0.88" />`;
+      }).join('');
+    }
+
+    function drawPoly(pts, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+    function drawSeg(x1, y1, x2, y2, w1, w2, color) {
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      drawPoly([
+        [x1 + nx * w1 * 0.5, y1 + ny * w1 * 0.5],
+        [x1 - nx * w1 * 0.5, y1 - ny * w1 * 0.5],
+        [x2 - nx * w2 * 0.5, y2 - ny * w2 * 0.5],
+        [x2 + nx * w2 * 0.5, y2 + ny * w2 * 0.5]
+      ], color);
+    }
+
+    const SHOE_MODELS_REF = SHOE_MODELS;
+    function drawRacingShoe(fx, fy, ang, shoeIndex) {
+      const shoeId = SHOE_MODELS_REF[shoeIndex % SHOE_MODELS_REF.length].id;
+      const sc = tune.shoeScale;
+      const st = tune.stackHeight;
+      const rk = tune.rockerAngle * 8.0;
+
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(ang);
+      ctx.scale(sc, sc);
+
+      if (shoeId.startsWith('af3_')) {
+        const p = {
+          af3_volt:   { up: '#e6ff32', sw: '#1c2b59', mid: '#e6ff32', heel: '#233075', pod: '#ff5e1a', out: '#181c20' },
+          af3_pink:   { up: '#f7f8fa', sw: '#11161b', mid: '#f2e8f5', heel: '#d9269d', pod: '#ff2e88', out: '#181c20' },
+          af3_yellow: { up: '#ffbe0b', sw: '#2b2d42', mid: '#e6ff32', heel: '#5e2ca5', pod: '#0066ff', out: '#181c20' },
+          af3_crimson:{ up: '#ff4238', sw: '#ff9f1c', mid: '#b8f2d8', heel: '#1e2f29', pod: '#1b6647', out: '#181c20' }
+        }[shoeId];
+        drawPoly([[-5.8, -5.2], [-3.8, -6.0], [-2.5, -3.4], [3.6, -3.2], [11.8, -1.5 - rk], [13.4, 0.2 - rk], [-6.0, 0.2]], p.up);
+        drawPoly([[-6.0, 0.2], [13.4, 0.2 - rk], [14.0, 2.0 * st - rk], [11.4, 3.6 * st - rk * 0.6], [-4.8, 3.6 * st], [-7.4, 0.8 * st]], p.mid);
+        drawPoly([[-7.4, 0.8 * st], [-4.8, 3.6 * st], [1.6, 3.6 * st], [-0.2, 0.2], [-6.0, 0.2]], p.heel);
+        drawPoly([[4.6, 1.0 * st - rk * 0.3], [11.4, 1.0 * st - rk * 0.7], [10.9, 3.2 * st - rk * 0.7], [5.2, 3.2 * st - rk * 0.3]], p.pod);
+        drawPoly([[5.7, 1.5 * st - rk * 0.3], [10.2, 1.5 * st - rk * 0.7], [9.9, 2.6 * st - rk * 0.7], [6.0, 2.6 * st - rk * 0.3]], p.out);
+        drawPoly([[-1.8, -2.0], [10.6, -1.3 - rk * 0.8], [9.2, 0.1 - rk * 0.7], [2.6, 1.0 - rk * 0.2], [0.4, -0.4], [2.4, -0.8]], p.sw);
+        drawPoly([[-4.8, 3.2 * st], [12.0, 3.2 * st - rk * 0.6], [12.4, 3.9 * st - rk * 0.6], [-4.6, 3.9 * st]], p.out);
+      } else if (shoeId.startsWith('asics_')) {
+        const p = {
+          asics_red:   { up: '#ff4b3e', st: '#11161b', mid: '#f4f0e8', fore: '#e6dfd3', blk1: '#d9264c', blk2: '#6b3fa0' },
+          asics_white: { up: '#f5f7f9', st: '#11161b', mid: '#f2f4f7', fore: '#3a3cc9', blk1: '#181c20', blk2: '#181c20' },
+          asics_green: { up: '#3be86c', st: '#11161b', mid: '#f2f4f7', fore: '#e8ebef', blk1: '#181c20', blk2: '#3be86c' }
+        }[shoeId];
+        drawPoly([[-5.5, -4.4], [1.8, -4.1], [12.0, -1.4 - rk], [13.3, 0.2 - rk], [-5.8, 0.2]], p.up);
+        drawPoly([[-5.8, 0.2], [13.3, 0.2 - rk], [13.8, 2.0 * st - rk], [11.2, 3.7 * st - rk * 0.6], [-4.7, 3.7 * st], [-6.2, 1.3 * st]], p.mid);
+        drawPoly([[4.5, 0.2 - rk * 0.2], [13.3, 0.2 - rk], [13.8, 2.0 * st - rk], [11.2, 3.7 * st - rk * 0.6], [6.0, 3.7 * st - rk * 0.2]], p.fore);
+        drawPoly([[1.9, 0.2], [5.5, 0.2 - rk * 0.2], [4.3, 1.9 * st - rk * 0.1], [0.7, 1.9 * st]], p.blk1);
+        drawPoly([[0.7, 1.9 * st], [4.3, 1.9 * st - rk * 0.1], [3.3, 3.7 * st - rk * 0.1], [-0.3, 3.7 * st]], p.blk2);
+        drawSeg(-3.0, -1.9, 8.6, -0.5 - rk * 0.6, 1.4, 1.0, p.st);
+        drawSeg(-1.2, -0.6, 7.6, -2.5 - rk * 0.6, 1.1, 0.9, p.st);
+        drawSeg(1.1, -3.4, 4.3, 0.2 - rk * 0.2, 1.2, 1.0, p.st);
+        drawSeg(4.5, -3.0 - rk * 0.2, 7.6, 0.2 - rk * 0.5, 1.2, 1.0, p.st);
+        drawPoly([[-4.7, 3.3 * st], [11.8, 3.3 * st - rk * 0.6], [12.2, 3.9 * st - rk * 0.6], [-4.5, 3.9 * st]], '#181c20');
+      } else {
+        const p = {
+          adios_cyan:   { up: '#0088c2', mid: '#0077b3', st: '#dce3ea', accent: '#ff3b30', collar: '#005b8a' },
+          adios_silver: { up: '#c9cfd6', mid: '#f0f2f5', st: '#ff4238', accent: '#ff4238', collar: '#9aa5b1' },
+          adios_white:  { up: '#f7f8fa', mid: '#f2eee4', st: '#11161b', accent: '#11161b', collar: '#e60012' }
+        }[shoeId];
+        drawPoly([[-5.5, -4.5], [-2.4, -3.8], [1.8, -4.2], [12.2, -1.3 - rk], [13.4, 0.2 - rk], [-5.8, 0.2]], p.up);
+        drawPoly([[-5.5, -4.5], [-2.9, -4.0], [-2.5, -2.5], [-5.3, -2.9]], p.collar);
+        drawPoly([[-5.8, 0.2], [13.4, 0.2 - rk], [13.8, 1.8 * st - rk], [11.4, 3.7 * st - rk * 0.6], [-4.9, 3.7 * st], [-6.5, 1.2 * st]], p.mid);
+        drawSeg(0.1, -3.1, 2.7, 2.4 * st, 2.1, 1.8, p.st);
+        drawSeg(3.3, -2.9 - rk * 0.1, 5.9, 2.4 * st - rk * 0.2, 2.1, 1.8, p.st);
+        drawSeg(6.4, -2.4 - rk * 0.3, 8.9, 2.4 * st - rk * 0.4, 2.1, 1.8, p.st);
+        drawPoly([[1.6, 0.2], [3.9, 0.2 - rk * 0.1], [3.4, 1.3 * st - rk * 0.1], [1.1, 1.3 * st]], p.accent);
+        drawPoly([[4.9, 0.2 - rk * 0.2], [7.2, 0.2 - rk * 0.3], [6.7, 1.3 * st - rk * 0.3], [4.4, 1.3 * st - rk * 0.2]], p.accent);
+        if (shoeId === 'adios_cyan') {
+          drawPoly([[8.0, 0.2 - rk * 0.4], [10.3, 0.2 - rk * 0.6], [9.8, 1.3 * st - rk * 0.6], [7.5, 1.3 * st - rk * 0.4]], p.accent);
+        }
+        drawPoly([[-4.8, 3.3 * st], [12.0, 3.3 * st - rk * 0.6], [12.4, 3.9 * st - rk * 0.6], [-4.6, 3.9 * st]], '#181c20');
+      }
+      ctx.restore();
+    }
+
+    const KF_THIGH = [ 0.56,  0.34, -0.02, -0.46, -0.56, -0.18,  0.36,  0.66];
+    const KF_SHIN  = [ 0.42,  0.14, -0.20, -0.82, -1.64, -1.52, -0.68,  0.16];
+    const KF_FOOT  = [-0.08,  0.00,  0.04,  0.28,  0.46,  0.38,  0.08, -0.10];
+    const KF_BOB   = [ 0.00,  1.60,  0.40, -1.40,  0.00,  1.60,  0.40, -1.40];
+
+    function sampleCycle(arr, p) {
+      const n = arr.length;
+      const t = (((p % 1) + 1) % 1) * n;
+      const i0 = Math.floor(t) % n;
+      const i1 = (i0 + 1) % n;
+      const i_1 = (i0 - 1 + n) % n;
+      const i2 = (i0 + 2) % n;
+      const f = t - Math.floor(t);
+      const f2 = f * f, f3 = f2 * f;
+      return 0.5 * (
+        (2 * arr[i0]) +
+        (-arr[i_1] + arr[i1]) * f +
+        (2 * arr[i_1] - 5 * arr[i0] + 4 * arr[i1] - arr[i2]) * f2 +
+        (-arr[i_1] + 3 * arr[i0] - 3 * arr[i1] + arr[i2]) * f3
+      );
+    }
+
+    function drawRunner(x, y, scale, team, phase, slopeVal, stamina, isPlayer, opts = {}) {
+      const runnerObj = opts.runnerObj || team.roster[sectionIndex] || team.roster[0];
+      const shoeIndex = runnerObj.shoeIndex;
+      const fatigued = stamina < 26;
+
+      const baseLeanRad = opts.leanDeg !== undefined
+        ? (opts.leanDeg * Math.PI / 180)
+        : (tune.torsoLean + (slopeVal > 0 ? slopeVal * 0.12 : 0) + (fatigued ? 0.03 : 0));
+      const lean = baseLeanRad;
+      const baseStride = slopeVal > 0.45 ? 0.82 : slopeVal < -0.45 ? 1.06 : 0.94;
+      const strideScale = opts.strideScale !== undefined ? opts.strideScale : (fatigued ? baseStride * 0.91 : baseStride);
+
+      const pNorm = ((phase / (Math.PI * 2)) % 1 + 1) % 1;
+      const kfBob = sampleCycle(KF_BOB, pNorm) * (tune.bounceAmp / 1.6) * (fatigued ? 0.65 : 1.0);
+
+      const hipX = 0;
+      const hipY = -44.2 + kfBob;
+      const L1 = 23.0;
+      const L2 = 22.0;
+
+      const torsoH = 33.5;
+      const ux = Math.sin(lean), uy = -Math.cos(lean);
+      const fx = Math.cos(lean), fy = Math.sin(lean);
+      const tp = (lx, ly) => [hipX + fx * lx + ux * ly, hipY + fy * lx + uy * ly];
+      const [shX, shY] = tp(1.0, torsoH - 2.6);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      function solveLeg(phaseRad) {
+        const p = ((phaseRad / (Math.PI * 2)) % 1 + 1) % 1;
+        const thighA = sampleCycle(KF_THIGH, p) * strideScale;
+        const rawShin = sampleCycle(KF_SHIN, p);
+        const shinA = (rawShin < -0.5 ? rawShin * tune.backKick : rawShin) * strideScale;
+        const footAng = sampleCycle(KF_FOOT, p) - slopeVal * 0.04;
+        const kx = hipX + Math.sin(thighA) * L1;
+        const ky = hipY + Math.cos(thighA) * L1;
+        const footX = kx + Math.sin(shinA) * L2;
+        const footY = ky + Math.cos(shinA) * L2;
+        return { kx, ky, fx: footX, fy: footY, footAng };
+      }
+
+      function drawLeg(leg, isFront) {
+        const skin = isFront ? '#f0c4a0' : '#c3926e';
+        const skinShade = isFront ? '#d6a37d' : '#ab7b59';
+        drawSeg(hipX, hipY - 2, leg.kx, leg.ky, 12.2, 7.0, isFront ? '#181e24' : '#0f1317');
+        drawSeg(hipX, hipY + 2, leg.kx, leg.ky, 9.0, 5.6, skin);
+        drawSeg(hipX - 1.3, hipY + 2, leg.kx - 0.9, leg.ky, 3.8, 2.2, skinShade);
+        drawPoly([[leg.kx - 3.2, leg.ky - 2.6], [leg.kx + 3.2, leg.ky - 2.6], [leg.kx + 2.8, leg.ky + 3.0], [leg.kx - 2.8, leg.ky + 3.0]], skin);
+        drawSeg(leg.kx, leg.ky, leg.fx, leg.fy, 5.8, 3.6, skin);
+        drawRacingShoe(leg.fx, leg.fy, leg.footAng, shoeIndex);
+      }
+
+      function drawArm(p, isFront, reachMode) {
+        const skin = isFront ? '#f0c4a0' : '#c3926e';
+        const reachAmt = opts.reachAmt !== undefined ? opts.reachAmt : 1;
+        if (reachMode === 'forward') {
+          const ax = shX + lerp(10, 17, reachAmt), ay = shY + lerp(8, 3, reachAmt);
+          const hx = ax + lerp(10, 16, reachAmt), hy = ay + lerp(2, -2, reachAmt);
+          drawSeg(shX + fx * 2, shY + 2, ax, ay, 5.6, 4.2, skin);
+          drawSeg(ax, ay, hx, hy, 4.2, 3.0, skin);
+          return { hx, hy };
+        }
+        if (reachMode === 'back') {
+          const ax = shX - lerp(8, 16, reachAmt), ay = shY + lerp(9, 5, reachAmt);
+          const hx = ax - lerp(8, 15, reachAmt), hy = ay - lerp(2, 4, reachAmt);
+          drawSeg(shX - fx * 2, shY + 2, ax, ay, 5.6, 4.2, skin);
+          drawSeg(ax, ay, hx, hy, 4.2, 3.0, skin);
+          return { hx, hy };
+        }
+        const upperAng = -Math.sin(p) * 0.36 * strideScale * tune.armSwing - 0.05;
+        const ex = shX + Math.sin(upperAng) * 12.2;
+        const ey = shY + 2.4 + Math.cos(upperAng) * 12.2;
+        const foreAng = upperAng + 1.54 + Math.sin(p) * 0.09 * tune.armSwing;
+        const hx = ex + Math.sin(foreAng) * 11.2;
+        const hy = ey + Math.cos(foreAng) * 11.2;
+        drawSeg(shX, shY + 2.4, ex, ey, 5.2, 3.9, skin);
+        drawSeg(ex, ey, hx, hy, 3.9, 2.8, skin);
+        return { hx, hy };
+      }
+
+      drawPoly([[-16, 1], [19, 1], [23, 5], [-12, 5]], 'rgba(0,0,0,0.22)');
+      drawArm(phase + Math.PI, false);
+      drawLeg(solveLeg(phase + Math.PI), false);
+
+      drawPoly([
+        tp(-9.5, torsoH - 1), tp(2.5, torsoH + 2), tp(10.8, torsoH - 2),
+        tp(8.2, 17), tp(6.4, 9), tp(8.4, 1), tp(-7.6, 1), tp(-6.0, 10), tp(-8.6, 20)
+      ], team.color);
+      drawPoly([
+        tp(-9.5, torsoH - 1), tp(1.2, torsoH + 1.5), tp(-0.5, 17),
+        tp(-1.0, 1), tp(-7.6, 1), tp(-6.0, 10), tp(-8.6, 20)
+      ], team.color2);
+
+      drawPoly([tp(-8.4, 3), tp(9.2, 3), tp(9.8, -8), tp(-9.2, -8)], '#161b20');
+      drawPoly([tp(-2.8, torsoH), tp(3.6, torsoH), tp(4.2, torsoH + 7), tp(-1.8, torsoH + 7)], '#e5b892');
+
+      const sashColor = team.kuriage ? '#e2e6ea' : team.sash;
+      if (!opts.hideSash) {
+        const sTop = tp(8.4, torsoH - 1);
+        const sHip = tp(-7.0, 2);
+        drawSeg(sTop[0], sTop[1], sHip[0], sHip[1], 4.2, 4.2, sashColor);
+        const tx1 = sHip[0] - 8.5 - Math.abs(Math.sin(phase)) * 4.2;
+        const ty1 = sHip[1] - 1 + Math.sin(phase * 1.4) * 2.4;
+        const tx2 = tx1 - 8.5, ty2 = ty1 + 4.5 + Math.cos(phase * 1.6) * 2.2;
+        drawSeg(sHip[0], sHip[1], tx1, ty1, 3.6, 3.0, sashColor);
+        drawSeg(tx1, ty1, tx2, ty2, 3.0, 1.8, sashColor);
+      }
+
+      ctx.save();
+      const headBase = tp(1.6, torsoH + 5.6);
+      ctx.translate(headBase[0], headBase[1] - kfBob * 0.8);
+      ctx.rotate(opts.lookBack ? -0.32 : 0.03);
+      drawPoly([[-5.2, -14.5], [6.2, -14.5], [7.8, -6.5], [5.8, -5.0], [6.2, -0.5], [-4.8, 0.5]], '#f2c8a4');
+      drawPoly([[-5.2, -14.5], [0.5, -14.5], [0.2, 0.2], [-4.8, 0.5]], '#d4a37f');
+      drawPoly([[-5.8, -16.5], [6.6, -16.5], [6.4, -10.8], [-5.4, -10.8]], '#181c20');
+      ctx.restore();
+
+      drawLeg(solveLeg(phase), true);
+      const handPos = drawArm(phase, true, opts.armMode);
+
+      if (isPlayer && !opts.noMarker) {
+        drawPoly([[shX, shY - 32], [shX - 6, shY - 41], [shX + 6, shY - 41]], '#e6b800');
+      }
+
+      ctx.restore();
+      return { handX: x + handPos.hx * scale, handY: y + handPos.hy * scale, shoulderX: x + shX * scale, shoulderY: y + shY * scale };
+    }
+
+    function drawBroadcastCar(x, y) {
+      ctx.save(); ctx.translate(x, y);
+      drawPoly([[-68, -42], [44, -42], [62, -26], [66, -8], [-72, -8]], '#f4f6f8');
+      ctx.fillStyle = '#0055a4'; ctx.fillRect(-68, -22, 130, 5);
+      ctx.fillStyle = '#e60012'; ctx.fillRect(-68, -17, 130, 4);
+      drawPoly([[32, -38], [42, -38], [56, -24], [32, -24]], '#243b53');
+      ctx.fillStyle = '#334e68'; ctx.fillRect(-54, -38, 32, 13); ctx.fillRect(-16, -38, 40, 13);
+      ctx.fillStyle = '#181c20'; ctx.fillRect(-44, -52, 24, 10);
+      drawPoly([[-32, -52], [-18, -52], [-22, -62], [-34, -62]], '#52606d');
+      ctx.fillStyle = '#e60012'; ctx.fillRect(-20, -60, 6, 4);
+      ctx.fillStyle = '#243b53'; ctx.fillRect(6, -54, 4, 12);
+      drawPoly([[2, -66], [16, -54], [6, -50]], '#dce3ea');
+      drawPoly([[-52, -10], [-34, -10], [-30, 0], [-56, 0]], '#11161b');
+      drawPoly([[30, -10], [48, -10], [52, 0], [26, 0]], '#11161b');
+      ctx.restore();
+    }
+
+    function drawWhiteBike(x, y) {
+      ctx.save(); ctx.translate(x, y);
+      drawPoly([[-22, -12], [-10, -12], [-6, -2], [-26, -2]], '#181c20');
+      drawPoly([[12, -12], [24, -12], [28, -2], [8, -2]], '#181c20');
+      drawPoly([[-20, -14], [18, -14], [24, -26], [8, -32], [-14, -24]], '#f4f6f8');
+      drawPoly([[10, -32], [20, -32], [14, -44], [6, -42]], '#a8d1f0');
+      ctx.fillStyle = (Math.floor(performance.now() / 220) % 2 === 0) ? '#e60012' : '#ff6b6b';
+      ctx.fillRect(-16, -34, 5, 10);
+      drawPoly([[-8, -24], [4, -24], [8, -44], [-4, -46]], '#1c3d5a');
+      drawPoly([[-2, -46], [8, -46], [8, -56], [-2, -56]], '#f4f6f8');
+      ctx.restore();
+    }
+
+    function drawDirectorCar(x, y, teamColor) {
+      ctx.save(); ctx.translate(x, y);
+      drawPoly([[-54, -24], [48, -24], [54, -8], [-58, -8]], '#e6ecf0');
+      drawPoly([[-38, -24], [-22, -40], [22, -40], [34, -24]], '#d9e2ec');
+      drawPoly([[-30, -26], [-20, -36], [18, -36], [26, -26]], '#334e68');
+      ctx.fillStyle = teamColor; ctx.fillRect(-52, -16, 100, 6);
+      ctx.fillStyle = '#243b53'; ctx.fillRect(-8, -46, 16, 6);
+      drawPoly([[-40, -10], [-24, -10], [-20, 0], [-44, 0]], '#11161b');
+      drawPoly([[20, -10], [36, -10], [40, 0], [16, 0]], '#11161b');
+      ctx.restore();
+    }
+
+    function drawSpectatorsAndFlags(yBase, scroll) {
+      const off = (scroll * 0.90) % 56;
+      const tNow = performance.now() * 0.005;
+      const shirtCols = ['#243b53', '#829ab1', '#334e68', '#c8102e', '#f2c900', '#0066b3', '#e6ecf0', '#009944'];
+      for (let x = -140; x < W + 160; x += 56) {
+        const idx = Math.abs(Math.floor((x + Math.floor((scroll * 0.90) / 56) * 56) / 56));
+        const sx = x - off;
+        const bh = 28 + (idx % 3) * 4;
+        ctx.fillStyle = shirtCols[(idx + 3) % shirtCols.length];
+        ctx.fillRect(sx + 20, yBase - bh, 10, bh - 4);
+        ctx.fillStyle = '#d4a37f';
+        ctx.fillRect(sx + 22, yBase - bh - 6, 6, 6);
+
+        const h = 23 + (idx % 2) * 3;
+        const cheer = Math.sin(tNow + idx * 1.3) > 0.2 ? -4 : 0;
+        ctx.fillStyle = shirtCols[idx % shirtCols.length];
+        ctx.fillRect(sx, yBase - h, 10, h - 4);
+        ctx.fillStyle = '#e5b892';
+        ctx.fillRect(sx + 2, yBase - h - 7, 6, 6);
+        ctx.fillRect(sx - 2, yBase - h + cheer, 3, 7);
+        ctx.fillRect(sx + 9, yBase - h + cheer, 3, 7);
+
+        if (idx % 2 === 0) {
+          const flagTeam = TEAMS_DATA[idx % TEAMS_DATA.length];
+          const sway = Math.sin(tNow * 0.8 + idx) * 4;
+          ctx.fillStyle = '#486581';
+          ctx.fillRect(sx + 34, yBase - 68, 2, 68);
+          drawPoly([
+            [sx + 36, yBase - 66], [sx + 52 + sway, yBase - 64],
+            [sx + 52 + sway * 1.4, yBase - 28], [sx + 36, yBase - 30]
+          ], flagTeam.color);
+          drawPoly([
+            [sx + 36, yBase - 50], [sx + 52 + sway * 1.15, yBase - 48],
+            [sx + 52 + sway * 1.25, yBase - 43], [sx + 36, yBase - 45]
+          ], flagTeam.sash);
+        }
+      }
+    }
+
+    function getSkyColor(secId, prog) {
+      const stops = {
+        1: ['#a8c3de', '#bdd4e8'], 2: ['#bdd4e8', '#a0c8eb'],
+        3: ['#a0c8eb', '#8ec2f0'], 4: ['#8ec2f0', '#b4cfe3'],
+        5: ['#b4cfe3', '#7f96ab'], 6: ['#6b92b8', '#9ec6e8'],
+        7: ['#9ec6e8', '#a8cfe8'], 8: ['#a8cfe8', '#b8d3e6'],
+        9: ['#b8d3e6', '#c6d8e8'], 10: ['#c6d8e8', '#d4e0eb']
+      };
+      const [a, b] = stops[secId] || ['#bdd4e8', '#a0c8eb'];
+      return lerpColor(a, b, clamp01(prog));
+    }
+
+    function drawShonanCoast(horizonY, scroll) {
+      ctx.fillStyle = '#0e4c7d'; ctx.fillRect(-300, horizonY - 56, W + 600, 56);
+      ctx.fillStyle = '#1b6aa5'; ctx.fillRect(-300, horizonY - 38, W + 600, 38);
+      const wOff = (scroll * 0.45) % 90;
+      ctx.fillStyle = '#e8f4fc';
+      for (let x = -200; x < W + 240; x += 90) {
+        ctx.fillRect(x - wOff, horizonY - 26, 38, 4);
+        ctx.fillRect(x - wOff + 24, horizonY - 14, 28, 3);
+      }
+      const fx = W * 0.64 - (scroll * 0.015) % 160, fy = horizonY - 56;
+      drawPoly([[fx - 175, fy], [fx + 175, fy], [fx + 36, fy - 154], [fx - 36, fy - 154]], '#3c5d7d');
+      drawPoly([[fx - 175, fy], [fx, fy], [fx, fy - 154], [fx - 36, fy - 154]], '#2b455e');
+      drawPoly([[fx - 36, fy - 154], [fx + 36, fy - 154], [fx + 74, fy - 98], [fx + 22, fy - 110], [fx - 12, fy - 94], [fx - 74, fy - 98]], '#ffffff');
+      drawPoly([[fx - 36, fy - 154], [fx, fy - 154], [fx, fy - 100], [fx - 12, fy - 94], [fx - 74, fy - 98]], '#dde5eb');
+      ctx.fillStyle = '#b0bec5'; ctx.fillRect(-300, horizonY - 10, W + 600, 10);
+    }
+
+    function drawHakoneTorii(cx, baseY) {
+      const red = '#c8102e', redDark = '#990b22', black = '#181c20';
+      ctx.fillStyle = '#334e68'; ctx.fillRect(cx - 46, baseY - 12, 16, 12); ctx.fillRect(cx + 30, baseY - 12, 16, 12);
+      ctx.fillStyle = red; ctx.fillRect(cx - 43, baseY - 116, 10, 104); ctx.fillRect(cx + 33, baseY - 116, 10, 104);
+      ctx.fillStyle = redDark; ctx.fillRect(cx - 43, baseY - 116, 4, 104); ctx.fillRect(cx + 33, baseY - 116, 4, 104);
+      ctx.fillStyle = red; ctx.fillRect(cx - 56, baseY - 94, 112, 9);
+      ctx.fillStyle = black; ctx.fillRect(cx - 46, baseY - 96, 16, 3); ctx.fillRect(cx + 30, baseY - 96, 16, 3);
+      ctx.fillStyle = black; ctx.fillRect(cx - 7, baseY - 112, 14, 20);
+      ctx.fillStyle = '#e6b800'; ctx.fillRect(cx - 3, baseY - 107, 6, 10);
+      ctx.fillStyle = red; ctx.fillRect(cx - 64, baseY - 120, 128, 9);
+      drawPoly([[cx - 74, baseY - 130], [cx + 74, baseY - 130], [cx + 68, baseY - 120], [cx - 68, baseY - 120]], black);
+    }
+
+    function drawBackground(sec, prog, horizonY, slopeVal) {
+      const slopeTilt = slopeVal * -0.085;
+      ctx.fillStyle = getSkyColor(sec.id, prog);
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.translate(W * 0.5, horizonY);
+      ctx.rotate(slopeTilt);
+      ctx.translate(-W * 0.5, -horizonY);
+
+      if (sec.id === 3 || sec.id === 8) {
+        drawShonanCoast(horizonY, scrollDist);
+      } else if (sec.id === 5 || sec.id === 6) {
+        const mOff = (scrollDist * 0.16) % 340;
+        for (let x = -400; x < W + 420; x += 340) {
+          const mx = x - mOff;
+          drawPoly([[mx, horizonY + 10], [mx + 135, horizonY - 240], [mx + 275, horizonY - 200], [mx + 390, horizonY + 10]], '#395248');
+          drawPoly([[mx, horizonY + 10], [mx + 135, horizonY - 240], [mx + 170, horizonY + 10]], '#283b34');
+        }
+        const wOff = (scrollDist * 0.55) % 80;
+        ctx.fillStyle = '#6c7a86'; ctx.fillRect(-300, horizonY - 46, W + 600, 46);
+        ctx.fillStyle = '#52606d';
+        for (let x = -300; x < W + 300; x += 80) {
+          ctx.fillRect(x - wOff, horizonY - 46, 4, 46);
+          ctx.fillRect(x - wOff, horizonY - 23, 80, 4);
+        }
+        if ((sec.id === 5 && prog > 0.68) || (sec.id === 6 && prog < 0.25)) {
+          ctx.fillStyle = '#184e77'; ctx.fillRect(-200, horizonY - 30, W + 400, 38);
+          const toriiAnchor = sec.id === 5 ? 0.80 : 0.08;
+          const toriiSpan = 0.22;
+          const toriiX = W + (toriiAnchor - prog) * (W + 260) / toriiSpan;
+          if (toriiX > -120 && toriiX < W + 120) drawHakoneTorii(toriiX, horizonY - 6);
+        }
+      }
+
+      const lOff = (scrollDist * 0.95) % 210;
+      ctx.fillStyle = '#243b53';
+      for (let x = -220; x < W + 240; x += 210) {
+        const lx = x - lOff;
+        ctx.fillRect(lx, horizonY - 112, 5, 112);
+        ctx.fillRect(lx, horizonY - 112, 22, 4);
+        ctx.fillStyle = '#fff3bf'; ctx.fillRect(lx + 15, horizonY - 108, 7, 4);
+        ctx.fillStyle = '#243b53';
+      }
+
+      drawSpectatorsAndFlags(horizonY - 4, scrollDist);
+
+      ctx.fillStyle = '#3c454e'; ctx.fillRect(-300, horizonY, W + 600, 160);
+      ctx.fillStyle = '#2b3238'; ctx.fillRect(-300, horizonY + 112, W + 600, H);
+      const dashOff = scrollDist % 96;
+      ctx.fillStyle = '#d9e2ec';
+      for (let x = -200; x < W + 300; x += 96) ctx.fillRect(x - dashOff, horizonY + 42, 54, 5);
+      ctx.fillStyle = '#f0f4f8'; ctx.fillRect(-300, horizonY - 8, W + 600, 4);
+      ctx.fillStyle = '#9aa5b1'; ctx.fillRect(-300, horizonY - 4, W + 600, 4);
+
+      ctx.restore();
+    }
+
+    function render() {
+      const sec = SECTIONS[sectionIndex] || SECTIONS[0];
+      const secStart = cumDistToSec(sectionIndex);
+      const prog = playerTeam ? clamp01((playerTeam.distKm - secStart) / sec.dist) : 0;
+      const slopeVal = getSlopeAt(sec.id, prog);
+
+      const roadY = H * 0.52;
+      const horizonY = roadY - 42;
+      const slopeTilt = slopeVal * -0.085;
+
+      drawBackground(sec, prog, horizonY, slopeVal);
+
+      if (state === 'racing' && playerTeam) {
+        ctx.save();
+        ctx.translate(W * 0.5, horizonY);
+        ctx.rotate(slopeTilt);
+        ctx.translate(-W * 0.5, -horizonY);
+
+        const playerScreenX = Math.max(W * 0.34, Math.min(W * 0.46, W * 0.40));
+
+        if (relayActive) {
+          const isDay2Start = (sectionIndex === 4);
+          const tProg = clamp01(1 - relayTimer / 2.6);
+          const camZoom = tProg < 0.7 ? lerp(1, 1.12, smoothstep(tProg / 0.45)) : lerp(1.12, 1, smoothstep((tProg - 0.7) / 0.3));
+          const zoneX = playerScreenX + 20 - tProg * 28;
+
+          ctx.save();
+          ctx.translate(playerScreenX, roadY - 40);
+          ctx.scale(camZoom, camZoom);
+          ctx.translate(-playerScreenX, -(roadY - 40));
+
+          if (isDay2Start) {
+            drawPoly([[zoneX - 18, roadY - 18], [zoneX + 6, roadY - 18], [zoneX + 22, roadY + 24], [zoneX, roadY + 24]], '#e6b800');
+            ctx.fillStyle = '#0b0f13'; ctx.fillRect(zoneX - 58, roadY - 168, 124, 28);
+            ctx.fillStyle = '#e6b800'; ctx.fillRect(zoneX - 2, roadY - 140, 4, 122);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('復路スタート', zoneX + 4, roadY - 149);
+            const startX = lerp(playerScreenX - 36, playerScreenX + 95, smoothstep(tProg));
+            drawRunner(startX, roadY + 12, 1.32, playerTeam, runPhase + tProg * 4.0, slopeVal, 100, true, {
+              runnerObj: relayOutRunner, leanDeg: lerp(14, 9, tProg), strideScale: lerp(0.85, 1.08, tProg), noMarker: true
+            });
+          } else {
+            drawPoly([[zoneX - 18, roadY - 18], [zoneX + 6, roadY - 18], [zoneX + 22, roadY + 24], [zoneX, roadY + 24]], '#ffffff');
+            ctx.fillStyle = playerTeam.color; ctx.fillRect(zoneX - 50, roadY - 168, 108, 28);
+            ctx.fillStyle = '#0b0f13'; ctx.fillRect(zoneX - 2, roadY - 140, 4, 122);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(playerTeam.short, zoneX + 4, roadY - 149);
+
+            let inX, outX, inReach = 0, outReach = 0, inLean = 10, outLean = 14, inStride = 0.95, outStride = 0.78;
+            if (tProg < 0.38) {
+              const p = smoothstep(tProg / 0.38);
+              inX = lerp(playerScreenX - 92, playerScreenX - 42, p); outX = lerp(playerScreenX + 30, playerScreenX + 44, p);
+              inReach = p; outReach = p; inLean = lerp(10, 17, p); outLean = lerp(14, 11, p);
+            } else if (tProg < 0.72) {
+              const p = smoothstep((tProg - 0.38) / 0.34);
+              inX = lerp(playerScreenX - 42, playerScreenX - 22, p); outX = lerp(playerScreenX + 44, playerScreenX + 56, p);
+              inReach = 1; outReach = 1; inLean = 17; outLean = lerp(11, 13, p); outStride = lerp(0.78, 1.0, p);
+            } else {
+              const p = smoothstep((tProg - 0.72) / 0.28);
+              inX = lerp(playerScreenX - 22, playerScreenX - 70, p); outX = lerp(playerScreenX + 56, playerScreenX + 128, p);
+              inReach = 1 - p; outReach = 0; inLean = lerp(17, 6, p); outLean = lerp(13, 8, p);
+              inStride = lerp(0.95, 0.45, p); outStride = 1.08;
+            }
+
+            const sashCol = playerTeam.kuriage ? '#e2e6ea' : playerTeam.sash;
+            const inPts = drawRunner(inX, roadY + 12, 1.32, playerTeam, runPhase, slopeVal, 18, false, {
+              runnerObj: relayInRunner, armMode: tProg < 0.78 ? 'forward' : undefined, reachAmt: inReach, leanDeg: inLean, strideScale: inStride, hideSash: tProg >= 0.56, noMarker: true
+            });
+            const outPts = drawRunner(outX, roadY + 12, 1.32, playerTeam, runPhase + 1.1, slopeVal, 100, true, {
+              runnerObj: relayOutRunner, armMode: tProg < 0.68 ? 'back' : undefined, reachAmt: outReach, lookBack: tProg < 0.64, leanDeg: outLean, strideScale: outStride, hideSash: tProg < 0.62, noMarker: true
+            });
+
+            if (tProg >= 0.28 && tProg < 0.66) {
+              const tx = lerp(outPts.handX, outPts.shoulderX, smoothstep((tProg - 0.5) / 0.16));
+              const ty = lerp(outPts.handY, outPts.shoulderY, smoothstep((tProg - 0.5) / 0.16));
+              drawSeg(inPts.handX, inPts.handY, tx, ty, 6, 5, sashCol);
+            }
+          }
+          ctx.restore();
+        } else {
+          drawBroadcastCar(playerScreenX + 340, roadY - 4);
+          drawWhiteBike(playerScreenX + 205, roadY + 6);
+          drawDirectorCar(playerScreenX - 220, roadY + 18, playerTeam.color);
+
+          const visible = [];
+          teams.forEach(t => {
+            if (t.isPlayer) return;
+            const dKm = t.distKm - playerTeam.distKm;
+            if (Math.abs(dKm) < 0.78) visible.push({ t, dx: dKm * 480 });
+          });
+          visible.sort((a, b) => a.dx - b.dx);
+          visible.forEach(({ t, dx }, idx) => {
+            drawRunner(playerScreenX + dx, roadY - 10 + (idx % 3) * 14, 1.05, t, runPhase + idx * 0.85, slopeVal, t.aiStamina, false, {
+              runnerObj: t.roster[sectionIndex]
+            });
+          });
+          drawRunner(playerScreenX, roadY + 10, 1.25, playerTeam, runPhase, slopeVal, playerStamina, true, {
+            runnerObj: playerTeam.roster[sectionIndex]
+          });
+        }
+        ctx.restore();
+      } else {
+        const demoTeam = TEAMS_DATA.find(x => x.id === selectedTeamId) || TEAMS_DATA[0];
+        drawRunner(W * 0.5, H * 0.52 + 6, 1.4, demoTeam, performance.now() * 0.0085, 0, 100, false, {
+          runnerObj: demoTeam.roster[0]
+        });
+      }
+
+      if (state === 'racing' && (snowOn || sectionIndex === 4)) {
+        ctx.fillStyle = '#ffffff';
+        for (const s of snowParticles) ctx.fillRect(s.x * W, s.y * H, s.s, s.s);
+      }
+    }
+
+    function loop(ts) {
+      if (!lastFrame) lastFrame = ts;
+      const dt = Math.min(0.05, (ts - lastFrame) / 1000);
+      lastFrame = ts;
+      try {
+        stepSim(dt);
+        render();
+      } catch (err) {
+        console.error('Frame error:', err);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById('btnToLineup').onclick = () => { sfxClick(); openLineup(); };
+    document.getElementById('btnBackToTeams').onclick = () => { sfxClick(); showScreen('teamScreen'); };
+    document.getElementById('btnStartRace').onclick = () => startRace();
+    document.getElementById('btnRestartSame').onclick = () => startRace();
+    document.getElementById('btnRestartAll').onclick = () => { sfxClick(); state = 'title'; showScreen('teamScreen'); };
+
+    document.getElementById('btnPause').onclick = () => {
+      paused = !paused;
+      document.getElementById('btnPause').classList.toggle('active', paused);
+      document.getElementById('btnPause').textContent = paused ? 'RESUME' : 'PAUSE';
+    };
+    document.getElementById('btnSpeed1').onclick = () => { speedMult = 1; document.getElementById('btnSpeed1').classList.add('active'); document.getElementById('btnSpeed2').classList.remove('active'); };
+    document.getElementById('btnSpeed2').onclick = () => { speedMult = 2; document.getElementById('btnSpeed2').classList.add('active'); document.getElementById('btnSpeed1').classList.remove('active'); };
+    document.getElementById('btnSound').onclick = () => { soundOn = !soundOn; document.getElementById('btnSound').textContent = soundOn ? 'SFX ON' : 'SFX OFF'; document.getElementById('btnSound').classList.toggle('active', soundOn); };
+
+    const tunePanel = document.getElementById('tunePanel');
+    const btnTuneToggle = document.getElementById('btnTuneToggle');
+    btnTuneToggle.onclick = () => {
+      sfxClick();
+      const open = tunePanel.classList.toggle('open');
+      btnTuneToggle.classList.toggle('active', open);
+    };
+
+    const tuneMap = [
+      ['torsoLean', 'rngTorsoLean', 'valTorsoLean', 2],
+      ['bounceAmp', 'rngBounceAmp', 'valBounceAmp', 1],
+      ['backKick', 'rngBackKick', 'valBackKick', 2],
+      ['armSwing', 'rngArmSwing', 'valArmSwing', 2],
+      ['shoeScale', 'rngShoeScale', 'valShoeScale', 2],
+      ['stackHeight', 'rngStackHeight', 'valStackHeight', 2],
+      ['rockerAngle', 'rngRockerAngle', 'valRockerAngle', 2]
+    ];
+
+    function syncTuneUI() {
+      tuneMap.forEach(([key, rngId, valId, dec]) => {
+        document.getElementById(rngId).value = tune[key];
+        document.getElementById(valId).textContent = Number(tune[key]).toFixed(dec);
+      });
+    }
+
+    tuneMap.forEach(([key, rngId, valId, dec]) => {
+      const el = document.getElementById(rngId);
+      el.addEventListener('input', () => {
+        tune[key] = parseFloat(el.value);
+        document.getElementById(valId).textContent = tune[key].toFixed(dec);
+      });
+    });
+
+    document.getElementById('btnTuneReset').onclick = () => {
+      sfxClick();
+      Object.assign(tune, DEFAULT_TUNE);
+      syncTuneUI();
+      setTicker('已將跑姿與跑鞋調參重置為預設值。');
+    };
+
+    document.getElementById('btnTuneCopy').onclick = () => {
+      sfxClick();
+      const jsonStr = JSON.stringify(tune, null, 2);
+      const ta = document.createElement('textarea');
+      ta.value = jsonStr;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        setTicker('已複製目前調參 JSON！直接貼回對話即可固定套用。');
+      } catch (e) {
+        setTicker('複製失敗，請手動記錄面板數值。');
+      }
+      document.body.removeChild(ta);
+    };
+
+    document.querySelectorAll('.btn-pace').forEach(btn => {
+      btn.onclick = () => { sfxClick(); paceMode = Number(btn.dataset.pace); updatePaceButtons(); };
+    });
+
+    function useShout(type, msg) {
+      if (shoutLeft <= 0 || state !== 'racing') return;
+      shoutLeft--; activeShoutType = type; activeShoutBuff = 6.5; sfxShout();
+      const rec = type === 'calm' ? 20 : 12;
+      playerStamina = Math.min(100, playerStamina + rec);
+      document.getElementById('shoutCountLabel').textContent = `喊話 ${shoutLeft}/5`;
+      setTicker(`【監督車指示】${playerTeam.short}「${msg}」 (體力 +${rec}%)`);
+      if (shoutLeft === 0) {
+        document.getElementById('shoutGo').disabled = true;
+        document.getElementById('shoutChase').disabled = true;
+        document.getElementById('shoutCalm').disabled = true;
+      }
+    }
+    document.getElementById('shoutGo').onclick = () => useShout('go', '放開跑！最後一段拼了！');
+    document.getElementById('shoutChase').onclick = () => useShout('chase', '咬住前面那個人！別放掉！');
+    document.getElementById('shoutCalm').onclick = () => useShout('calm', '看錶，壓下來！照自己的節奏！');
+
+    document.getElementById('btnGel').onclick = () => {
+      if (gelLeft <= 0 || state !== 'racing') return;
+      gelLeft--;
+      playerStamina = Math.min(100, playerStamina + 30);
+      playerBoost = Math.max(playerBoost, 2.2);
+      sfxShout();
+      document.getElementById('btnGel').textContent = `補膠 ${gelLeft}/3`;
+      waterToastTimer = 2.0;
+      document.getElementById('waterToast').textContent = '戰術補膠 +30%';
+      document.getElementById('waterToast').classList.add('active');
+      setTicker(`【補給】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 使用能量膠，體力回復 +30%！`);
+      if (gelLeft === 0) document.getElementById('btnGel').disabled = true;
+    };
+
+    renderTeamSelect();
+    requestAnimationFrame(loop);
+  } catch (err) {
+    console.error('Initialization error:', err);
+  }
+});
+</script>
+</body>
+</html>
