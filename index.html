@@ -4,11 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>第103回 箱根駅伝 2027</title>
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e60012">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   /* HARD-EDGED FLAT VECTOR STYLE: NO BORDER-RADIUS, NO SHADOW, NO GRADIENT */
   * {
@@ -2125,13 +2123,6 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Initialization error:', err);
   }
 });
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
 </script>
 </body>
 </html>
