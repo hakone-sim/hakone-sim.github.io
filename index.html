@@ -620,7 +620,7 @@
         <div class="title-badge">2027 第103回</div>
         <div>
           <div class="title-main">箱根駅伝 監督指揮模擬</div>
-          <div class="title-sub">全21校 • 8關鍵幀精英跑姿 • 10款競速跑鞋 • AI隱藏體力＆後程加速 • 轉播車隊與滑入橋樑</div>
+          <div class="title-sub">全21校 • 8關鍵幀精英跑姿 • 10款競速跑鞋 • AI巡航對齊＆後程加速 • 轉播車隊與滑入橋樑</div>
         </div>
       </div>
       <div style="font-size:12px;color:var(--text-dim);">選擇一所大學開始排陣</div>
@@ -1296,31 +1296,40 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
           if (t.aiSurgeTimer > 0) t.aiSurgeTimer = Math.max(0, t.aiSurgeTimer - scaledDt);
 
-          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.14);
+          // 1. 跟跑省力：後方 0.22km 內有對手就咬住省體力
+          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.22);
+
+          // 2. 後程加速策略：區間後段（>= 72%）或追擊窗口且體力足夠才開 surge
           const gapToLeader = leaderDist - t.distKm;
-          const lateLegSurge = (aiProg > 0.68 && t.aiStamina > 30) || (gapToLeader > 0.25 && gapToLeader < 2.2 && t.aiStamina > 38);
-          if (lateLegSurge && t.aiSurgeTimer <= 0 && ((Math.floor(t.aiSeed * 10) + sectionIndex) % 3 === 0 || aiProg > 0.8)) {
-            t.aiSurgeTimer = 14 + (t.aiSeed % 6);
-          }
-          if (t.aiStamina < 24 && t.aiGelLeft > 0) {
-            t.aiGelLeft--;
-            t.aiStamina = Math.min(100, t.aiStamina + 28);
+          const canKickLate = aiProg >= 0.72 && t.aiStamina > 34;
+          const canChaseKick = gapToLeader > 0.18 && gapToLeader < 1.35 && aiProg >= 0.55 && t.aiStamina > 45;
+          if ((canKickLate || canChaseKick) && t.aiSurgeTimer <= 0 && ((Math.floor(t.aiSeed * 10) + sectionIndex) % 2 === 0 || aiProg >= 0.82)) {
+            t.aiSurgeTimer = 9 + (t.aiSeed % 4);
           }
 
-          let aiDrain = t.aiSurgeTimer > 0 ? 2.6 : 1.45;
-          if (t.aiDrafting) aiDrain *= 0.76;
+          // 3. 補膠策略：低體力且有庫存才補
+          if (t.aiStamina < 22 && t.aiGelLeft > 0 && aiProg > 0.35) {
+            t.aiGelLeft--;
+            t.aiStamina = Math.min(100, t.aiStamina + 24);
+          }
+
+          // 4. 體力消耗：巡航省、跟跑更省、後程加速燒得快
+          let aiDrain = t.aiSurgeTimer > 0 ? 3.8 : 1.55;
+          if (t.aiDrafting) aiDrain *= 0.75;
+          if (curSlope > 0.45) aiDrain *= 1.15;
+          else if (curSlope < -0.45) aiDrain *= 0.45;
           t.aiStamina = Math.max(0, t.aiStamina - aiDrain * scaledDt);
 
-          const variance = Math.sin(raceTimeSec * 0.004 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.007
-                         + ((t.aiSeed % 1) - 0.5) * 0.008;
-          mult = 1.020 + (r.rating - 85) * 0.0052 + variance;
-          if (sec.id === 5 && r.spec === '爬坡') mult += 0.022;
-          if (sec.id === 6 && r.spec === '下坡') mult += 0.022;
-          if (sec.id === 2 && r.spec === '王牌') mult += 0.020;
-          if ((sec.id === 1 || sec.id === 3 || sec.id === 9 || sec.id === 10) && r.rating >= 94) mult += 0.012;
-          if (t.aiDrafting && t.aiSurgeTimer <= 0) mult += 0.014;
-          if (t.aiSurgeTimer > 0) mult += 0.052;
-          if (t.aiStamina < 14) mult *= 0.87;
+          // 5. 巡航速度對齊玩家基準，只靠策略微調
+          const variance = Math.sin(raceTimeSec * 0.005 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.008;
+          mult = 0.945 + (r.rating - 85) * 0.0072 + variance;
+          if (sec.id === 5 && r.spec === '爬坡') mult += 0.032;
+          if (sec.id === 6 && r.spec === '下坡') mult += 0.032;
+          if (sec.id === 2 && r.spec === '王牌') mult += 0.024;
+          if (t.aiDrafting && t.aiSurgeTimer <= 0) mult += 0.010;
+          if (t.aiSurgeTimer > 0) mult += 0.042;
+          if (t.aiStamina < 12) mult *= 0.85;
+          else if (t.aiStamina < 24) mult *= 0.93;
           t.aiLegElapsed = (t.aiLegElapsed || 0) + simDt;
         }
         const spd = baseSpd * mult;
