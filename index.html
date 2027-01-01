@@ -491,16 +491,16 @@
 
       <div class="tune-sec-title">跑鞋參數 (RACING SHOE)</div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>鞋長比例 shoeScale</span><span class="tune-val" id="valShoeScale">0.92</span></div>
-        <input type="range" id="rngShoeScale" min="0.65" max="1.25" step="0.01" value="0.92">
+        <div class="tune-lbl"><span>鞋長比例 shoeScale</span><span class="tune-val" id="valShoeScale">0.94</span></div>
+        <input type="range" id="rngShoeScale" min="0.65" max="1.25" step="0.01" value="0.94">
       </div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>中底厚度 stackHeight</span><span class="tune-val" id="valStackHeight">1.00</span></div>
-        <input type="range" id="rngStackHeight" min="0.60" max="1.60" step="0.05" value="1.00">
+        <div class="tune-lbl"><span>中底厚度 stackHeight</span><span class="tune-val" id="valStackHeight">1.05</span></div>
+        <input type="range" id="rngStackHeight" min="0.60" max="1.60" step="0.05" value="1.05">
       </div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>前掌上翹 rockerAngle</span><span class="tune-val" id="valRockerAngle">0.18</span></div>
-        <input type="range" id="rngRockerAngle" min="0.00" max="0.45" step="0.01" value="0.18">
+        <div class="tune-lbl"><span>前掌上翹 rockerAngle</span><span class="tune-val" id="valRockerAngle">0.20</span></div>
+        <input type="range" id="rngRockerAngle" min="0.00" max="0.45" step="0.01" value="0.20">
       </div>
 
       <div class="tune-actions">
@@ -623,7 +623,7 @@
         <div class="title-badge">2027 第103回</div>
         <div>
           <div class="title-main">箱根駅伝 監督指揮模擬</div>
-          <div class="title-sub">全21校 • 8關鍵幀精英跑姿 • 10款競速跑鞋 • AI巡航對齊＆後程加速 • 轉播車隊與滑入橋樑</div>
+          <div class="title-sub">全21校 • 前掌落地＆後腳垂直連動 • 10款真實輪廓競速跑鞋 • AI巡航對齊＆後程加速</div>
         </div>
       </div>
       <div style="font-size:12px;color:var(--text-dim);">選擇一所大學開始排陣</div>
@@ -747,7 +747,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { id: 'asics_white',  name: 'ASICS METASPEED TOKYO — 純白/藍紫黑塊' },
       { id: 'asics_green',  name: 'ASICS METASPEED TOKYO — 螢光綠/白底黑綠塊' },
       { id: 'adios_cyan',   name: 'ADIDAS ADIOS PRO 4 — 水藍/銀白三條紋' },
-      { id: 'adios_silver', name: 'ADIDAS ADIOS PRO 4 — 冷銀灰/紅橘三條紋' },
+      { id: 'adios_silver', name: 'ADIDAS ADIOS PRO 4 — 深鐵灰/紅橘三條紋' },
       { id: 'adios_white',  name: 'ADIDAS ADIOS PRO 4 — 純白/黑三條紋紅領' }
     ];
 
@@ -906,7 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const DEFAULT_TUNE = {
       torsoLean: 0.16, bounceAmp: 5.5, backKick: 1.0, armSwing: 1.0,
-      shoeScale: 0.92, stackHeight: 1.0, rockerAngle: 0.18
+      shoeScale: 0.94, stackHeight: 1.05, rockerAngle: 0.20
     };
     const tune = { ...DEFAULT_TUNE };
 
@@ -1485,12 +1485,12 @@ document.addEventListener('DOMContentLoaded', () => {
       ], color);
     }
 
-    const SHOE_MODELS_REF = SHOE_MODELS;
+    /* REDESIGNED REALISTIC SILHOUETTE RACING SHOES (UNIFIED BASE EDGE, CLEAR LOGOS, DEEP IRON-GREY PRO 4) */
     function drawRacingShoe(fx, fy, ang, shoeIndex) {
-      const shoeId = SHOE_MODELS_REF[shoeIndex % SHOE_MODELS_REF.length].id;
+      const shoeId = SHOE_MODELS[shoeIndex % SHOE_MODELS.length].id;
       const sc = tune.shoeScale;
       const st = tune.stackHeight;
-      const rk = tune.rockerAngle * 8.0;
+      const rk = tune.rockerAngle * 9.0;
 
       ctx.save();
       ctx.translate(fx, fy);
@@ -1499,60 +1499,103 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (shoeId.startsWith('af3_')) {
         const p = {
-          af3_volt:   { up: '#e6ff32', sw: '#1c2b59', mid: '#e6ff32', heel: '#233075', pod: '#ff5e1a', out: '#181c20' },
-          af3_pink:   { up: '#f7f8fa', sw: '#11161b', mid: '#f2e8f5', heel: '#d9269d', pod: '#ff2e88', out: '#181c20' },
-          af3_yellow: { up: '#ffbe0b', sw: '#2b2d42', mid: '#e6ff32', heel: '#5e2ca5', pod: '#0066ff', out: '#181c20' },
-          af3_crimson:{ up: '#ff4238', sw: '#ff9f1c', mid: '#b8f2d8', heel: '#1e2f29', pod: '#1b6647', out: '#181c20' }
+          af3_volt:   { up: '#dfff2a', sw: '#152042', mid: '#e6ff32', heel: '#1e2c6b', pod: '#ff5216', out: '#14171a' },
+          af3_pink:   { up: '#f7f8fa', sw: '#111418', mid: '#f2e8f5', heel: '#cf1f91', pod: '#ff2480', out: '#14171a' },
+          af3_yellow: { up: '#ffb800', sw: '#1e2030', mid: '#e6ff32', heel: '#522496', pod: '#0062ff', out: '#14171a' },
+          af3_crimson:{ up: '#ff3b30', sw: '#ff9d14', mid: '#b0ebd1', heel: '#182923', pod: '#135e3e', out: '#14171a' }
         }[shoeId];
-        drawPoly([[-5.8, -5.2], [-3.8, -6.0], [-2.5, -3.4], [3.6, -3.2], [11.8, -1.5 - rk], [13.4, 0.2 - rk], [-6.0, 0.2]], p.up);
-        drawPoly([[-6.0, 0.2], [13.4, 0.2 - rk], [14.0, 2.0 * st - rk], [11.4, 3.6 * st - rk * 0.6], [-4.8, 3.6 * st], [-7.4, 0.8 * st]], p.mid);
-        drawPoly([[-7.4, 0.8 * st], [-4.8, 3.6 * st], [1.6, 3.6 * st], [-0.2, 0.2], [-6.0, 0.2]], p.heel);
-        drawPoly([[4.6, 1.0 * st - rk * 0.3], [11.4, 1.0 * st - rk * 0.7], [10.9, 3.2 * st - rk * 0.7], [5.2, 3.2 * st - rk * 0.3]], p.pod);
-        drawPoly([[5.7, 1.5 * st - rk * 0.3], [10.2, 1.5 * st - rk * 0.7], [9.9, 2.6 * st - rk * 0.7], [6.0, 2.6 * st - rk * 0.3]], p.out);
-        drawPoly([[-1.8, -2.0], [10.6, -1.3 - rk * 0.8], [9.2, 0.1 - rk * 0.7], [2.6, 1.0 - rk * 0.2], [0.4, -0.4], [2.4, -0.8]], p.sw);
-        drawPoly([[-4.8, 3.2 * st], [12.0, 3.2 * st - rk * 0.6], [12.4, 3.9 * st - rk * 0.6], [-4.6, 3.9 * st]], p.out);
+        // Streamlined Atomknit upper
+        drawPoly([
+          [-6.2, -5.0], [-4.2, -6.2], [-2.2, -3.5], [3.8, -3.4], [11.6, -1.7 - rk * 0.85], [14.0, 0.2 - rk], [-6.6, 0.2]
+        ], p.up);
+        // Sculpted continuous ZoomX midsole
+        drawPoly([
+          [-6.6, 0.2], [14.0, 0.2 - rk], [14.8, 2.2 * st - rk], [11.4, 3.8 * st - rk * 0.55],
+          [3.6, 3.9 * st], [-4.8, 4.0 * st], [-8.0, 1.3 * st]
+        ], p.mid);
+        // Heel bevel accent
+        drawPoly([
+          [-8.0, 1.3 * st], [-4.8, 4.0 * st], [1.8, 4.0 * st], [0.2, 0.2], [-6.6, 0.2]
+        ], p.heel);
+        // Dual Air Zoom forefoot pods
+        drawPoly([[4.2, 0.9 * st - rk * 0.25], [11.8, 0.9 * st - rk * 0.72], [11.2, 3.5 * st - rk * 0.65], [4.8, 3.5 * st - rk * 0.25]], p.pod);
+        drawPoly([[5.5, 1.45 * st - rk * 0.3], [10.4, 1.45 * st - rk * 0.7], [10.0, 2.8 * st - rk * 0.65], [5.8, 2.8 * st - rk * 0.25]], p.out);
+        // Sharp oversized Nike Swoosh crossing upper & midsole
+        drawPoly([
+          [-1.5, -2.5], [0.8, -0.5], [4.4, 0.2 - rk * 0.2], [11.8, -1.8 - rk * 0.85],
+          [9.8, -0.3 - rk * 0.72], [3.6, 1.8 - rk * 0.15], [-0.4, 0.4]
+        ], p.sw);
+        // Full outsole
+        drawPoly([[-4.8, 3.45 * st], [11.8, 3.45 * st - rk * 0.55], [12.3, 4.25 * st - rk * 0.55], [-4.6, 4.25 * st]], p.out);
+
       } else if (shoeId.startsWith('asics_')) {
         const p = {
-          asics_red:   { up: '#ff4b3e', st: '#11161b', mid: '#f4f0e8', fore: '#e6dfd3', blk1: '#d9264c', blk2: '#6b3fa0' },
-          asics_white: { up: '#f5f7f9', st: '#11161b', mid: '#f2f4f7', fore: '#3a3cc9', blk1: '#181c20', blk2: '#181c20' },
-          asics_green: { up: '#3be86c', st: '#11161b', mid: '#f2f4f7', fore: '#e8ebef', blk1: '#181c20', blk2: '#3be86c' }
+          asics_red:   { up: '#ff4233', st: '#111418', mid: '#f4f0e8', fore: '#e2d9c8', blk1: '#d91f48', blk2: '#633399' },
+          asics_white: { up: '#f5f7f9', st: '#111418', mid: '#f2f4f7', fore: '#3133bd', blk1: '#14171a', blk2: '#14171a' },
+          asics_green: { up: '#2de361', st: '#111418', mid: '#f2f4f7', fore: '#dde2e8', blk1: '#14171a', blk2: '#2de361' }
         }[shoeId];
-        drawPoly([[-5.5, -4.4], [1.8, -4.1], [12.0, -1.4 - rk], [13.3, 0.2 - rk], [-5.8, 0.2]], p.up);
-        drawPoly([[-5.8, 0.2], [13.3, 0.2 - rk], [13.8, 2.0 * st - rk], [11.2, 3.7 * st - rk * 0.6], [-4.7, 3.7 * st], [-6.2, 1.3 * st]], p.mid);
-        drawPoly([[4.5, 0.2 - rk * 0.2], [13.3, 0.2 - rk], [13.8, 2.0 * st - rk], [11.2, 3.7 * st - rk * 0.6], [6.0, 3.7 * st - rk * 0.2]], p.fore);
-        drawPoly([[1.9, 0.2], [5.5, 0.2 - rk * 0.2], [4.3, 1.9 * st - rk * 0.1], [0.7, 1.9 * st]], p.blk1);
-        drawPoly([[0.7, 1.9 * st], [4.3, 1.9 * st - rk * 0.1], [3.3, 3.7 * st - rk * 0.1], [-0.3, 3.7 * st]], p.blk2);
-        drawSeg(-3.0, -1.9, 8.6, -0.5 - rk * 0.6, 1.4, 1.0, p.st);
-        drawSeg(-1.2, -0.6, 7.6, -2.5 - rk * 0.6, 1.1, 0.9, p.st);
-        drawSeg(1.1, -3.4, 4.3, 0.2 - rk * 0.2, 1.2, 1.0, p.st);
-        drawSeg(4.5, -3.0 - rk * 0.2, 7.6, 0.2 - rk * 0.5, 1.2, 1.0, p.st);
-        drawPoly([[-4.7, 3.3 * st], [11.8, 3.3 * st - rk * 0.6], [12.2, 3.9 * st - rk * 0.6], [-4.5, 3.9 * st]], '#181c20');
+        // Streamlined upper
+        drawPoly([
+          [-6.0, -4.6], [-3.2, -4.2], [2.2, -4.2], [12.0, -1.6 - rk * 0.85], [14.0, 0.2 - rk], [-6.4, 0.2]
+        ], p.up);
+        // FF Turbo curved midsole
+        drawPoly([
+          [-6.4, 0.2], [14.0, 0.2 - rk], [14.5, 2.2 * st - rk], [11.4, 3.9 * st - rk * 0.55],
+          [-4.8, 4.0 * st], [-7.2, 1.4 * st]
+        ], p.mid);
+        // Forefoot color block
+        drawPoly([
+          [4.6, 0.2 - rk * 0.22], [14.0, 0.2 - rk], [14.5, 2.2 * st - rk], [11.4, 3.9 * st - rk * 0.55], [5.8, 3.9 * st - rk * 0.2]
+        ], p.fore);
+        // Clean mid-heel blocks
+        drawPoly([[1.6, 0.2], [5.2, 0.2 - rk * 0.2], [4.0, 2.0 * st - rk * 0.1], [0.4, 2.0 * st]], p.blk1);
+        drawPoly([[0.4, 2.0 * st], [4.0, 2.0 * st - rk * 0.1], [3.0, 3.9 * st - rk * 0.1], [-0.6, 3.9 * st]], p.blk2);
+        // Bold simplified Tiger Stripes
+        drawSeg(-3.2, -2.1, 8.8, -0.6 - rk * 0.65, 1.65, 1.25, p.st);
+        drawSeg(-1.2, -0.7, 7.8, -2.7 - rk * 0.6, 1.35, 1.05, p.st);
+        drawSeg(1.0, -3.7, 4.2, 0.2 - rk * 0.2, 1.4, 1.1, p.st);
+        drawSeg(4.5, -3.2 - rk * 0.2, 7.8, 0.2 - rk * 0.5, 1.4, 1.1, p.st);
+        // Outsole
+        drawPoly([[-4.8, 3.45 * st], [11.8, 3.45 * st - rk * 0.55], [12.2, 4.25 * st - rk * 0.55], [-4.6, 4.25 * st]], '#14171a');
+
       } else {
+        // ADIDAS ADIOS PRO 4 — Unified silhouette, bold 3-stripes, deep iron-grey for adios_silver
         const p = {
-          adios_cyan:   { up: '#0088c2', mid: '#0077b3', st: '#dce3ea', accent: '#ff3b30', collar: '#005b8a' },
-          adios_silver: { up: '#c9cfd6', mid: '#f0f2f5', st: '#ff4238', accent: '#ff4238', collar: '#9aa5b1' },
-          adios_white:  { up: '#f7f8fa', mid: '#f2eee4', st: '#11161b', accent: '#11161b', collar: '#e60012' }
+          adios_cyan:   { up: '#0082bd', mid: '#006ca3', st: '#e8edf2', accent: '#ff3b30', collar: '#004f7a', out: '#14171a' },
+          adios_silver: { up: '#5a626b', mid: '#485059', st: '#ff4226', accent: '#ff4226', collar: '#343b42', out: '#111418' },
+          adios_white:  { up: '#f5f7f9', mid: '#ece8de', st: '#111418', accent: '#111418', collar: '#e60012', out: '#14171a' }
         }[shoeId];
-        drawPoly([[-5.5, -4.5], [-2.4, -3.8], [1.8, -4.2], [12.2, -1.3 - rk], [13.4, 0.2 - rk], [-5.8, 0.2]], p.up);
-        drawPoly([[-5.5, -4.5], [-2.9, -4.0], [-2.5, -2.5], [-5.3, -2.9]], p.collar);
-        drawPoly([[-5.8, 0.2], [13.4, 0.2 - rk], [13.8, 1.8 * st - rk], [11.4, 3.7 * st - rk * 0.6], [-4.9, 3.7 * st], [-6.5, 1.2 * st]], p.mid);
-        drawSeg(0.1, -3.1, 2.7, 2.4 * st, 2.1, 1.8, p.st);
-        drawSeg(3.3, -2.9 - rk * 0.1, 5.9, 2.4 * st - rk * 0.2, 2.1, 1.8, p.st);
-        drawSeg(6.4, -2.4 - rk * 0.3, 8.9, 2.4 * st - rk * 0.4, 2.1, 1.8, p.st);
-        drawPoly([[1.6, 0.2], [3.9, 0.2 - rk * 0.1], [3.4, 1.3 * st - rk * 0.1], [1.1, 1.3 * st]], p.accent);
-        drawPoly([[4.9, 0.2 - rk * 0.2], [7.2, 0.2 - rk * 0.3], [6.7, 1.3 * st - rk * 0.3], [4.4, 1.3 * st - rk * 0.2]], p.accent);
-        if (shoeId === 'adios_cyan') {
-          drawPoly([[8.0, 0.2 - rk * 0.4], [10.3, 0.2 - rk * 0.6], [9.8, 1.3 * st - rk * 0.6], [7.5, 1.3 * st - rk * 0.4]], p.accent);
-        }
-        drawPoly([[-4.8, 3.3 * st], [12.0, 3.3 * st - rk * 0.6], [12.4, 3.9 * st - rk * 0.6], [-4.6, 3.9 * st]], '#181c20');
+        // Upper silhouette
+        drawPoly([
+          [-6.0, -4.8], [-2.6, -4.0], [2.0, -4.3], [12.2, -1.5 - rk * 0.85], [14.2, 0.2 - rk], [-6.4, 0.2]
+        ], p.up);
+        // Heel collar accent
+        drawPoly([[-6.0, -4.8], [-3.0, -4.1], [-2.6, -2.3], [-5.7, -2.8]], p.collar);
+        // Unified Lightstrike Pro rocker midsole
+        drawPoly([
+          [-6.4, 0.2], [14.2, 0.2 - rk], [14.6, 2.0 * st - rk], [11.6, 3.95 * st - rk * 0.55],
+          [-5.0, 4.0 * st], [-7.4, 1.3 * st]
+        ], p.mid);
+        // Bold Adidas 3-Stripes anchored directly to upper & midsole
+        drawSeg(-0.6, -3.5, 2.6, 2.9 * st, 2.35, 2.0, p.st);
+        drawSeg(2.8, -3.2 - rk * 0.1, 6.0, 2.85 * st - rk * 0.2, 2.35, 2.0, p.st);
+        drawSeg(6.1, -2.6 - rk * 0.3, 9.2, 2.8 * st - rk * 0.42, 2.35, 2.0, p.st);
+        // Energyrod / midsole edge accents
+        drawPoly([[1.4, 0.2], [4.0, 0.2 - rk * 0.1], [3.4, 1.35 * st - rk * 0.1], [0.9, 1.35 * st]], p.accent);
+        drawPoly([[4.8, 0.2 - rk * 0.2], [7.4, 0.2 - rk * 0.32], [6.8, 1.35 * st - rk * 0.32], [4.3, 1.35 * st - rk * 0.2]], p.accent);
+        // Full outsole
+        drawPoly([[-5.0, 3.45 * st], [12.0, 3.45 * st - rk * 0.55], [12.4, 4.25 * st - rk * 0.55], [-4.8, 4.25 * st]], p.out);
       }
       ctx.restore();
     }
 
-    const KF_THIGH = [ 0.56,  0.34, -0.02, -0.46, -0.56, -0.18,  0.36,  0.66];
-    const KF_SHIN  = [ 0.42,  0.14, -0.20, -0.82, -1.64, -1.52, -0.68,  0.16];
-    const KF_FOOT  = [-0.08,  0.00,  0.04,  0.28,  0.46,  0.38,  0.08, -0.10];
-    const KF_BOB   = [ 0.00,  1.60,  0.40, -1.40,  0.00,  1.60,  0.40, -1.40];
+    // 8-Keyframe elite running cycle tuned for FOREFOOT STRIKE at landing (p ~ 0.0)
+    const KF_THIGH      = [ 0.54,  0.32, -0.04, -0.46, -0.56, -0.18,  0.36,  0.66];
+    const KF_SHIN       = [ 0.38,  0.14, -0.20, -0.82, -1.64, -1.52, -0.68,  0.16];
+    // Ankle relative offset from perpendicular to shin (shinA + Math.PI/2)
+    // Negative = plantarflexed (forefoot down), 0 = exact 90deg perpendicular to shin
+    const KF_ANKLE_OFF  = [ 0.22,  0.04,  0.00,  0.10,  0.02, -0.02,  0.00,  0.18];
+    const KF_BOB        = [ 0.00,  1.60,  0.40, -1.40,  0.00,  1.60,  0.40, -1.40];
 
     function sampleCycle(arr, p) {
       const n = arr.length;
@@ -1606,7 +1649,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const thighA = sampleCycle(KF_THIGH, p) * strideScale;
         const rawShin = sampleCycle(KF_SHIN, p);
         const shinA = (rawShin < -0.5 ? rawShin * tune.backKick : rawShin) * strideScale;
-        const footAng = sampleCycle(KF_FOOT, p) - slopeVal * 0.04;
+
+        // Bind shoe angle perpendicular to shin (keeps ~90deg natural ankle on back-kick)
+        // plus forefoot-strike plantarflexion offset at landing phase
+        const ankleOff = sampleCycle(KF_ANKLE_OFF, p);
+        const footAng = -shinA + ankleOff - slopeVal * 0.04;
+
         const kx = hipX + Math.sin(thighA) * L1;
         const ky = hipY + Math.cos(thighA) * L1;
         const footX = kx + Math.sin(shinA) * L2;
