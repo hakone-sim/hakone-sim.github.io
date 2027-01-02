@@ -588,7 +588,7 @@
     </div>
 
     <div class="hud-ticker">
-      <div class="ticker-tag">beta1.03</div>
+      <div class="ticker-tag">beta1.04</div>
       <div class="ticker-text" id="tickerText">第103回東京箱根間往復大学駅伝競走、大手町読売新聞社前を全21チームが一斉にスタート！</div>
     </div>
 
@@ -614,10 +614,10 @@
   <div id="teamScreen" class="screen active">
     <div class="title-header">
       <div class="title-brand">
-        <div class="title-badge">beta1.03</div>
+        <div class="title-badge">beta1.04</div>
         <div>
           <div class="title-main">箱根駅伝 監督指揮模擬</div>
-          <div class="title-sub">全21校 • 前掌落地＆後腳垂直連動 • 10款真實輪廓競速跑鞋</div>
+          <div class="title-sub">全21校</div>
         </div>
       </div>
       <div style="font-size:12px;color:var(--text-dim);">選擇一所大學開始排陣</div>
@@ -660,7 +660,7 @@
   <div id="resultsScreen" class="screen">
     <div class="title-header">
       <div class="title-brand">
-        <div class="title-badge">beta1.03</div>
+        <div class="title-badge">beta1.04</div>
         <div>
           <div class="title-main">第103回 箱根駅伝 確定成績</div>
           <div class="title-sub">大手町 → 箱根蘆之湖 → 大手町 (217.1km)</div>
@@ -1281,8 +1281,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Align simDt with real race clock so 217.1km matches ~10:37-11:05
-      const simDt = scaledDt * (sec.baseSec / 26.8);
+      // Align simDt with real race clock so half-course ~5:15 and total ~10:37-11:05
+      const simDt = scaledDt * (sec.baseSec / 0.45);
       raceTimeSec += simDt;
 
       const pSecProg = clamp01((playerTeam.distKm - secStart) / sec.dist);
