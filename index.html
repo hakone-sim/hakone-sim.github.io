@@ -768,6 +768,21 @@ document.addEventListener('DOMContentLoaded', () => {
       { id:10, leg:'復路', name:'第10区', dist:23.0, from:'鶴見', to:'大手町', env:'晴 10.8℃ / 北風 1.6m', landmark:'六郷橋・皇居', baseSec:4060 }
     ];
 
+    // Single source of truth: distance in km, race clock in seconds, stamina delta per km.
+    const RACE_CONSTS = {
+      simDivisor: 30,
+      draftWindowKm: 0.22,
+      paceSecPerKm: { push: 155, cruise: 170, draft: 180 },
+      costPerKm: { push: 13.2, cruise: 3.5, draft: 1.5 },
+      draftMult: 0.75,
+      climbMult: 1.18,
+      descentMult: 0.35,
+      calmHealPerKm: 2.2,
+      waterHealPct: 18,
+      aiGelHealPct: 28,
+      playerGelHealPct: 30
+    };
+
     function getSlopeAt(secId, prog) {
       const p = Math.max(0, Math.min(1, prog));
       switch (secId) {
@@ -1086,14 +1101,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return {
           id: t.id, name: t.name, short: t.short, color: t.color, color2: t.color2, sash: t.sash,
           isPlayer, roster, power: t.power,
-          distKm: 0, outwardSec: 0, returnSec: 0, legSplits: [], kuriage: false, curPace: 170,
+          distKm: 0, outwardSec: 0, returnSec: 0, legSplits: [], kuriage: false, curPace: RACE_CONSTS.paceSecPerKm.cruise,
           aiSeed: (tIdx + 1) * 1.37,
           aiStamina: 100,
           aiSurgeTimer: 0,
           aiGelLeft: 2,
           aiWater45: false,
           aiWater75: false,
-          aiDrafting: false
+          aiDrafting: false,
+          aiLegElapsed: 0
         };
       });
       playerTeam = teams.find(t => t.isPlayer);
@@ -1229,6 +1245,52 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    function getBasePaceSec(mode) {
+      return mode === 2 ? RACE_CONSTS.paceSecPerKm.push
+        : mode === 1 ? RACE_CONSTS.paceSecPerKm.cruise
+        : RACE_CONSTS.paceSecPerKm.draft;
+    }
+
+    function getBaseCostPerKm(mode) {
+      return mode === 2 ? RACE_CONSTS.costPerKm.push
+        : mode === 1 ? RACE_CONSTS.costPerKm.cruise
+        : RACE_CONSTS.costPerKm.draft;
+    }
+
+    function stepRunnerUnit(t, sec, mode, stamina, drafting, curSlope, simDt, calmHealActive) {
+      const r = t.roster[sectionIndex];
+      const basePaceSec = getBasePaceSec(mode);
+
+      let factor = 1 + (r.rating - 96) * 0.0085;
+      if (sec.id === 5 && r.spec === '爬坡') factor += 0.025;
+      if (sec.id === 6 && r.spec === '下坡') factor += 0.025;
+      if (sec.id === 2 && r.spec === '王牌') factor += 0.015;
+      if (stamina < 12) factor *= 0.88;
+      else if (stamina < 25) factor *= 0.94;
+
+      if (t.isPlayer) {
+        if (playerBoost > 0) factor *= 1.04;
+        if (activeShoutBuff > 0) {
+          factor *= activeShoutType === 'go' ? 1.045 : activeShoutType === 'chase' ? 1.035 : 0.985;
+        }
+      }
+
+      const spdKmPerSec = (1 / basePaceSec) * factor;
+      const distDelta = spdKmPerSec * simDt;
+      t.distKm += distDelta;
+      t.curPace = 1 / spdKmPerSec;
+
+      let costPerKm = getBaseCostPerKm(mode);
+      if (drafting) costPerKm *= RACE_CONSTS.draftMult;
+      if (curSlope > 0.45) costPerKm *= RACE_CONSTS.climbMult;
+      else if (curSlope < -0.45 && mode !== 2) costPerKm *= RACE_CONSTS.descentMult;
+
+      const healDelta = calmHealActive ? distDelta * RACE_CONSTS.calmHealPerKm : 0;
+      const nextStamina = Math.max(0, Math.min(100, stamina - distDelta * costPerKm + healDelta));
+
+      return { distDelta, nextStamina };
+    }
+
     function stepSim(dt) {
       if (state !== 'racing' || paused || eventActive) return;
       const scaledDt = dt * speedMult;
@@ -1281,8 +1343,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // Align simDt with real race clock so half-course ~5:15 and total ~10:37-11:05
-      const simDt = scaledDt * (sec.baseSec / 30);
+      // Single race-clock scale: divisor 30 keeps leg cadence aligned with simDt.
+      const simDt = scaledDt * (sec.baseSec / RACE_CONSTS.simDivisor);
       raceTimeSec += simDt;
 
       const pSecProg = clamp01((playerTeam.distKm - secStart) / sec.dist);
@@ -1290,19 +1352,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!waterGiven45 && pSecProg >= 0.45) {
         waterGiven45 = true;
-        playerStamina = Math.min(100, playerStamina + 18);
+        playerStamina = Math.min(100, playerStamina + RACE_CONSTS.waterHealPct);
         waterToastTimer = 2.0;
-        document.getElementById('waterToast').textContent = '給水站 (10km) +18%';
+        document.getElementById('waterToast').textContent = `給水站 (10km) +${RACE_CONSTS.waterHealPct}%`;
         document.getElementById('waterToast').classList.add('active');
-        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 順利拿到水瓶，體力回復 +18%！`);
+        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 順利拿到水瓶，體力回復 +${RACE_CONSTS.waterHealPct}%！`);
       }
       if (!waterGiven75 && pSecProg >= 0.75) {
         waterGiven75 = true;
-        playerStamina = Math.min(100, playerStamina + 18);
+        playerStamina = Math.min(100, playerStamina + RACE_CONSTS.waterHealPct);
         waterToastTimer = 2.0;
-        document.getElementById('waterToast').textContent = '給水站 (15km) +18%';
+        document.getElementById('waterToast').textContent = `給水站 (15km) +${RACE_CONSTS.waterHealPct}%`;
         document.getElementById('waterToast').classList.add('active');
-        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 進行終盤給水，體力回復 +18%！`);
+        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 進行終盤給水，體力回復 +${RACE_CONSTS.waterHealPct}%！`);
       }
 
       for (let i = eventQueue.length - 1; i >= 0; i--) {
@@ -1310,36 +1372,29 @@ document.addEventListener('DOMContentLoaded', () => {
         if (ev.sec === sectionIndex && pSecProg >= ev.prog) { eventQueue.splice(i, 1); triggerEvent(ev); return; }
       }
 
-      isDrafting = false;
-      for (const o of teams) {
-        if (!o.isPlayer && o.distKm - playerTeam.distKm > 0.005 && o.distKm - playerTeam.distKm < 0.22) {
-          isDrafting = true;
-          break;
-        }
-      }
-
-      let drain = paceMode === 2 ? 4.8 : paceMode === 1 ? 1.85 : 0.95;
-      if (isDrafting) drain *= 0.75;
-      if (activeShoutBuff > 0 && activeShoutType === 'calm') drain = -5.5;
-      if (curSlope > 0.45) drain *= 1.18;
-      else if (curSlope < -0.45 && paceMode !== 2) drain *= 0.35;
-      playerStamina = Math.max(0, Math.min(100, playerStamina - drain * scaledDt));
+      isDrafting = teams.some(o =>
+        !o.isPlayer &&
+        o.distKm - playerTeam.distKm > 0.005 &&
+        o.distKm - playerTeam.distKm < RACE_CONSTS.draftWindowKm
+      );
 
       const leaderDist = Math.max(...teams.map(t => t.distKm));
       teams.forEach(t => {
-        const r = t.roster[sectionIndex];
-        let mode;
-        let stam;
         if (t.isPlayer) {
-          mode = paceMode;
-          stam = playerStamina;
+          const calmHealActive = activeShoutBuff > 0 && activeShoutType === 'calm';
+          const res = stepRunnerUnit(t, sec, paceMode, playerStamina, isDrafting, curSlope, simDt, calmHealActive);
+          playerStamina = res.nextStamina;
         } else {
           const aiProg = clamp01((t.distKm - secStart) / sec.dist);
-          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
-          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
+          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + RACE_CONSTS.waterHealPct); }
+          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + RACE_CONSTS.waterHealPct); }
           if (t.aiSurgeTimer > 0) t.aiSurgeTimer = Math.max(0, t.aiSurgeTimer - scaledDt);
 
-          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.22);
+          t.aiDrafting = teams.some(o =>
+            o.id !== t.id &&
+            o.distKm > t.distKm &&
+            (o.distKm - t.distKm) < RACE_CONSTS.draftWindowKm
+          );
 
           const gapToLeader = leaderDist - t.distKm;
           const canKickLate = aiProg >= 0.70 && t.aiStamina > 30;
@@ -1350,39 +1405,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (t.aiStamina < 25 && t.aiGelLeft > 0 && aiProg > 0.30) {
             t.aiGelLeft--;
-            t.aiStamina = Math.min(100, t.aiStamina + 28);
+            t.aiStamina = Math.min(100, t.aiStamina + RACE_CONSTS.aiGelHealPct);
           }
 
-          mode = t.aiSurgeTimer > 0 ? 2 : (t.aiStamina < 22 ? 0 : 1);
-
-          let aiDrain = mode === 2 ? 4.8 : mode === 1 ? 1.85 : 0.95;
-          if (t.aiDrafting) aiDrain *= 0.75;
-          if (curSlope > 0.45) aiDrain *= 1.18;
-          else if (curSlope < -0.45 && mode !== 2) aiDrain *= 0.35;
-          t.aiStamina = Math.max(0, Math.min(100, t.aiStamina - aiDrain * scaledDt));
-          stam = t.aiStamina;
+          const mode = t.aiSurgeTimer > 0 ? 2 : (t.aiStamina < 22 ? 0 : 1);
+          const res = stepRunnerUnit(t, sec, mode, t.aiStamina, t.aiDrafting, curSlope, simDt, false);
+          t.aiStamina = res.nextStamina;
           t.aiLegElapsed = (t.aiLegElapsed || 0) + simDt;
         }
 
-        const basePaceSec = mode === 2 ? 155 : mode === 1 ? 170 : 180;
-        let factor = 1 + (r.rating - 96) * 0.0085;
-        if (sec.id === 5 && r.spec === '爬坡') factor += 0.025;
-        if (sec.id === 6 && r.spec === '下坡') factor += 0.025;
-        if (sec.id === 2 && r.spec === '王牌') factor += 0.015;
-        if (stam < 12) factor *= 0.88;
-        else if (stam < 25) factor *= 0.94;
-
-        if (t.isPlayer) {
-          if (playerBoost > 0) factor *= 1.04;
-          if (activeShoutBuff > 0) {
-            factor *= activeShoutType === 'go' ? 1.045 : activeShoutType === 'chase' ? 1.035 : 0.985;
-          }
-        }
-
-        const spd = (1 / basePaceSec) * factor;
-        t.distKm += spd * simDt;
-        t.curPace = 1 / spd;
-        if ((leaderDist - t.distKm) * 175 > 1200 && sectionIndex >= 3) t.kuriage = true;
+        if ((leaderDist - t.distKm) * (RACE_CONSTS.paceSecPerKm.cruise + 5) > 1200 && sectionIndex >= 3) t.kuriage = true;
       });
 
       const pSpdF = Math.max(0.58, 185 / playerTeam.curPace);
@@ -1440,7 +1472,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const rows = sorted.slice(0, 8).map((t, i) => ({ t, rank: i + 1 }));
       if (pRankIdx >= 8) rows.push({ t: sorted[pRankIdx], rank: pRank });
       document.getElementById('standingsList').innerHTML = rows.map(({ t, rank }) => {
-        const gap = (leaderDist - t.distKm) * 175;
+        const gap = (leaderDist - t.distKm) * (RACE_CONSTS.paceSecPerKm.cruise + 5);
         return `<div class="st-row${t.isPlayer?' is-player':''}${t.kuriage?' kuriage-warn':''}"><div class="st-rank">${rank}</div><div class="st-color" style="background:${t.kuriage?'#ddd':t.color};"></div><div class="st-name">${t.short}</div><div class="st-gap">${t.kuriage?'繰上':fmtGap(gap)}</div></div>`;
       }).join('');
 
@@ -2139,14 +2171,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btnGel').onclick = () => {
       if (gelLeft <= 0 || state !== 'racing') return;
       gelLeft--;
-      playerStamina = Math.min(100, playerStamina + 30);
+      playerStamina = Math.min(100, playerStamina + RACE_CONSTS.playerGelHealPct);
       playerBoost = Math.max(playerBoost, 2.2);
       sfxShout();
       document.getElementById('btnGel').textContent = `補膠 ${gelLeft}/3`;
       waterToastTimer = 2.0;
-      document.getElementById('waterToast').textContent = '戰術補膠 +30%';
+      document.getElementById('waterToast').textContent = `戰術補膠 +${RACE_CONSTS.playerGelHealPct}%`;
       document.getElementById('waterToast').classList.add('active');
-      setTicker(`【補給】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 使用能量膠，體力回復 +30%！`);
+      setTicker(`【補給】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 使用能量膠，體力回復 +${RACE_CONSTS.playerGelHealPct}%！`);
       if (gelLeft === 0) document.getElementById('btnGel').disabled = true;
     };
 
