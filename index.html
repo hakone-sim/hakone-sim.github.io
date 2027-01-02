@@ -8,7 +8,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-  /* HARD-EDGED FLAT VECTOR STYLE: NO BORDER-RADIUS, NO SHADOW, NO GRADIENT */
   * {
     box-sizing: border-box;
     border-radius: 0 !important;
@@ -79,7 +78,6 @@
   button:hover:not(:disabled) { filter: brightness(1.15); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  /* TITLE / TEAM SELECTION */
   .title-header {
     background: #0b0f13;
     padding: 14px 20px;
@@ -158,7 +156,6 @@
     font-weight: 700;
   }
 
-  /* LINEUP SCREEN */
   .lineup-container {
     padding: 14px 20px 88px 20px;
     max-width: 1280px;
@@ -215,7 +212,6 @@
   .sub-slot:hover { background: #1e2832; }
   .sub-slot.picking { background: #2b3b4e; border-left-color: var(--accent-gold); }
 
-  /* NTV BROADCAST HUD */
   #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: none; }
   #hud.active { display: block; }
 
@@ -419,7 +415,6 @@
   .choice-main { font-size: 13px; font-weight: 900; }
   .choice-sub { font-size: 10px; color: var(--text-dim); }
 
-  /* RESULTS */
   .results-wrap { padding: 16px 20px 80px 20px; max-width: 1100px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   .results-hero { background: var(--bg-panel); padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-left: 10px solid var(--team-color); }
   .res-rank-big { font-size: 34px; font-weight: 900; line-height: 1; }
@@ -471,48 +466,47 @@
     </div>
 
     <div id="tunePanel">
-      <div class="tune-sec-title">跑姿參數 (RUNNING FORM)</div>
+      <div class="tune-sec-title">跑姿參數</div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>前傾角 torsoLean</span><span class="tune-val" id="valTorsoLean">0.16</span></div>
+        <div class="tune-lbl"><span>torsoLean</span><span class="tune-val" id="valTorsoLean">0.16</span></div>
         <input type="range" id="rngTorsoLean" min="0.00" max="0.35" step="0.01" value="0.16">
       </div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>上下起伏 bounceAmp</span><span class="tune-val" id="valBounceAmp">5.5</span></div>
+        <div class="tune-lbl"><span>bounceAmp</span><span class="tune-val" id="valBounceAmp">5.5</span></div>
         <input type="range" id="rngBounceAmp" min="0.0" max="12.0" step="0.5" value="5.5">
       </div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>後撩強度 backKick</span><span class="tune-val" id="valBackKick">1.00</span></div>
+        <div class="tune-lbl"><span>backKick</span><span class="tune-val" id="valBackKick">1.00</span></div>
         <input type="range" id="rngBackKick" min="0.50" max="1.50" step="0.05" value="1.00">
       </div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>擺臂幅度 armSwing</span><span class="tune-val" id="valArmSwing">1.00</span></div>
+        <div class="tune-lbl"><span>armSwing</span><span class="tune-val" id="valArmSwing">1.00</span></div>
         <input type="range" id="rngArmSwing" min="0.40" max="1.60" step="0.05" value="1.00">
       </div>
 
-      <div class="tune-sec-title">跑鞋參數 (RACING SHOE)</div>
+      <div class="tune-sec-title">跑鞋參數</div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>鞋長比例 shoeScale</span><span class="tune-val" id="valShoeScale">0.94</span></div>
+        <div class="tune-lbl"><span>shoeScale</span><span class="tune-val" id="valShoeScale">0.94</span></div>
         <input type="range" id="rngShoeScale" min="0.65" max="1.25" step="0.01" value="0.94">
       </div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>中底厚度 stackHeight</span><span class="tune-val" id="valStackHeight">1.05</span></div>
+        <div class="tune-lbl"><span>stackHeight</span><span class="tune-val" id="valStackHeight">1.05</span></div>
         <input type="range" id="rngStackHeight" min="0.60" max="1.60" step="0.05" value="1.05">
       </div>
       <div class="tune-row">
-        <div class="tune-lbl"><span>前掌上翹 rockerAngle</span><span class="tune-val" id="valRockerAngle">0.20</span></div>
+        <div class="tune-lbl"><span>rockerAngle</span><span class="tune-val" id="valRockerAngle">0.20</span></div>
         <input type="range" id="rngRockerAngle" min="0.00" max="0.45" step="0.01" value="0.20">
       </div>
 
       <div class="tune-actions">
-        <button class="btn-tune" id="btnTuneReset">重置預設</button>
-        <button class="btn-tune primary" id="btnTuneCopy">複製數值</button>
+        <button class="btn-tune" id="btnTuneReset">重置</button>
+        <button class="btn-tune primary" id="btnTuneCopy">複製</button>
       </div>
     </div>
 
     <div id="rankUpBadge">↑ 順位アップ</div>
     <div id="waterToast">給水站 +18%</div>
 
-    <!-- REALISTIC CURVED SVG ROUTE MAP -->
     <div id="routeMapOverlay">
       <svg id="routeMapSvg" viewBox="0 0 370 82" aria-label="箱根駅伝コースマップ">
         <path id="svgOutPath" d="M 22 25 C 72 22, 108 32, 152 29 C 194 26, 232 34, 276 26 C 308 20, 336 27, 348 42"
@@ -594,8 +588,8 @@
     </div>
 
     <div class="hud-ticker">
-      <div class="ticker-tag">実況速報</div>
-      <div class="ticker-text" id="tickerText">第103回東京箱根間往復大学駅伝競走、大手町読売新聞社前を全21チームが一斉にスタート！</div>
+      <div class="ticker-tag">beta1.01</div>
+      <div class="ticker-text" id="tickerText">beta1.01</div>
     </div>
 
     <div id="relayBanner">
@@ -605,7 +599,7 @@
 
     <div id="eventOverlay">
       <div class="event-card">
-        <div class="event-tag" id="evTag">賽中突發事件</div>
+        <div class="event-tag" id="evTag">EVENT</div>
         <div class="event-title" id="evTitle"></div>
         <div class="event-desc" id="evDesc"></div>
         <div class="event-choices">
@@ -620,18 +614,18 @@
   <div id="teamScreen" class="screen active">
     <div class="title-header">
       <div class="title-brand">
-        <div class="title-badge">2027 第103回</div>
+        <div class="title-badge">beta1.01</div>
         <div>
-          <div class="title-main">箱根駅伝 監督指揮模擬</div>
-          <div class="title-sub">全21校 • 前掌落地＆後腳垂直連動 • 10款真實輪廓競速跑鞋 • AI巡航對齊＆後程加速</div>
+          <div class="title-main">第103回 箱根駅伝 2027</div>
+          <div class="title-sub">beta1.01</div>
         </div>
       </div>
-      <div style="font-size:12px;color:var(--text-dim);">選擇一所大學開始排陣</div>
+      <div style="font-size:12px;color:var(--text-dim);">beta1.01</div>
     </div>
     <div class="team-grid" id="teamGrid"></div>
     <div class="bottom-action-bar">
-      <div id="selectedTeamSummary" style="font-size:13px;font-weight:700;">已選：早稻田大</div>
-      <button class="btn-primary" id="btnToLineup">進入排陣 LINEUP →</button>
+      <div id="selectedTeamSummary" style="font-size:13px;font-weight:700;">早稻田大</div>
+      <button class="btn-primary" id="btnToLineup">LINEUP →</button>
     </div>
   </div>
 
@@ -641,24 +635,24 @@
       <div class="title-brand">
         <div class="title-badge" id="lineupBadge">早稲田</div>
         <div>
-          <div class="title-main" id="lineupTitle">早稻田大 — 區間登錄</div>
-          <div class="title-sub">點擊兩位正選互換棒次，或先點補欠再點正選進行「當日換人」（單日最多4人、合計6人）</div>
+          <div class="title-main" id="lineupTitle">早稻田大</div>
+          <div class="title-sub">beta1.01</div>
         </div>
       </div>
-      <button class="btn-secondary" id="btnBackToTeams">← 重選隊伍</button>
+      <button class="btn-secondary" id="btnBackToTeams">← BACK</button>
     </div>
     <div class="lineup-container">
       <div class="lineup-info-strip">
-        <div id="lineupSubQuota" style="font-size:12px;font-weight:900;color:var(--accent-gold);">當日換人額度：單日 0/4 人 ｜ 合計 0/6 人</div>
-        <div style="font-size:11px;color:var(--text-dim);">5区箱根山爬坡、6区山下り急降、2区各校王牌對決。</div>
+        <div id="lineupSubQuota" style="font-size:12px;font-weight:900;color:var(--accent-gold);">0/4 ｜ 0/6</div>
+        <div style="font-size:11px;color:var(--text-dim);">beta1.01</div>
       </div>
       <div class="lineup-grid" id="lineupGrid"></div>
-      <div class="subs-title">補欠登録（6名・點擊後可替換正選）</div>
+      <div class="subs-title">SUBS</div>
       <div class="subs-grid" id="subsGrid"></div>
     </div>
     <div class="bottom-action-bar">
-      <div style="font-size:12px;color:var(--text-dim);" id="lineupTip">已載入 2027 第103回官方區間登錄</div>
-      <button class="btn-primary" id="btnStartRace">起跑 START →</button>
+      <div style="font-size:12px;color:var(--text-dim);" id="lineupTip">beta1.01</div>
+      <button class="btn-primary" id="btnStartRace">START →</button>
     </div>
   </div>
 
@@ -666,15 +660,15 @@
   <div id="resultsScreen" class="screen">
     <div class="title-header">
       <div class="title-brand">
-        <div class="title-badge">総合結果</div>
+        <div class="title-badge">beta1.01</div>
         <div>
           <div class="title-main">第103回 箱根駅伝 確定成績</div>
-          <div class="title-sub">大手町 → 箱根蘆之湖 → 大手町 (217.1km)</div>
+          <div class="title-sub">217.1km</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn-secondary" id="btnRestartSame">同隊重開</button>
-        <button class="btn-primary" id="btnRestartAll">重選隊伍</button>
+        <button class="btn-secondary" id="btnRestartSame">RETRY</button>
+        <button class="btn-primary" id="btnRestartAll">TEAMS</button>
       </div>
     </div>
     <div class="results-wrap">
@@ -693,7 +687,7 @@
         <thead><tr><th>順位</th><th>大学名</th><th>往路</th><th>復路</th><th>総合タイム</th><th>シード権</th></tr></thead>
         <tbody id="resTeamBody"></tbody>
       </table>
-      <h3 style="font-size:13px;font-weight:900;letter-spacing:1px;margin-top:6px;">各区間賞 (SECTION WINNERS)</h3>
+      <h3 style="font-size:13px;font-weight:900;letter-spacing:1px;margin-top:6px;">区間賞</h3>
       <table class="res-table">
         <thead><tr><th>区間</th><th>距離</th><th>大学名</th><th>選手名</th><th>区間タイム</th></tr></thead>
         <tbody id="resSecBody"></tbody>
@@ -739,16 +733,16 @@ document.addEventListener('DOMContentLoaded', () => {
       : playTone(220, 0.15, 'sawtooth', 0.05);
 
     const SHOE_MODELS = [
-      { id: 'af3_volt',     name: 'NIKE ALPHAFLY 3 — 螢光黃綠/藍橘氣墊' },
-      { id: 'af3_pink',     name: 'NIKE ALPHAFLY 3 — 白粉/黑勾' },
-      { id: 'af3_yellow',   name: 'NIKE ALPHAFLY 3 — 亮黃/紫藍底' },
-      { id: 'af3_crimson',  name: 'NIKE ALPHAFLY 3 — 亮紅橘/薄荷綠底' },
-      { id: 'asics_red',    name: 'ASICS METASPEED TOKYO — 紅橘/白底紅紫塊' },
-      { id: 'asics_white',  name: 'ASICS METASPEED TOKYO — 純白/藍紫黑塊' },
-      { id: 'asics_green',  name: 'ASICS METASPEED TOKYO — 螢光綠/白底黑綠塊' },
-      { id: 'adios_cyan',   name: 'ADIDAS ADIOS PRO 4 — 水藍/銀白三條紋' },
-      { id: 'adios_silver', name: 'ADIDAS ADIOS PRO 4 — 深鐵灰/紅橘三條紋' },
-      { id: 'adios_white',  name: 'ADIDAS ADIOS PRO 4 — 純白/黑三條紋紅領' }
+      { id: 'af3_volt',     name: 'NIKE ALPHAFLY 3' },
+      { id: 'af3_pink',     name: 'NIKE ALPHAFLY 3' },
+      { id: 'af3_yellow',   name: 'NIKE ALPHAFLY 3' },
+      { id: 'af3_crimson',  name: 'NIKE ALPHAFLY 3' },
+      { id: 'asics_red',    name: 'ASICS METASPEED TOKYO' },
+      { id: 'asics_white',  name: 'ASICS METASPEED TOKYO' },
+      { id: 'asics_green',  name: 'ASICS METASPEED TOKYO' },
+      { id: 'adios_cyan',   name: 'ADIDAS ADIOS PRO 4' },
+      { id: 'adios_silver', name: 'ADIDAS ADIOS PRO 4' },
+      { id: 'adios_white',  name: 'ADIDAS ADIOS PRO 4' }
     ];
 
     function hashShoeIndex(teamId, runnerName) {
@@ -980,14 +974,14 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="team-card-name">${t.name}</span>
               <span class="team-card-tag ${t.seed ? 'seed' : ''}">${t.seed ? 'シード' : '予選/連合'}</span>
             </div>
-            <div class="team-card-meta">綜合評分 <strong>${t.power}</strong> ｜ 2区 ${t.roster[1].name}</div>
+            <div class="team-card-meta"><strong>${t.power}</strong> ｜ 2区 ${t.roster[1].name}</div>
             <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:${pct}%;"></div></div>
           </div>`;
         card.onclick = () => {
           sfxClick();
           selectedTeamId = t.id;
           document.documentElement.style.setProperty('--team-color', t.color);
-          document.getElementById('selectedTeamSummary').textContent = `已選：${t.name}（綜合評分 ${t.power}）`;
+          document.getElementById('selectedTeamSummary').textContent = `${t.name} (${t.power})`;
           renderTeamSelect();
         };
         grid.appendChild(card);
@@ -1002,13 +996,13 @@ document.addEventListener('DOMContentLoaded', () => {
       document.documentElement.style.setProperty('--team-color', t.color);
       document.getElementById('lineupBadge').textContent = t.short;
       document.getElementById('lineupBadge').style.background = t.color;
-      document.getElementById('lineupTitle').textContent = `${t.name} — 區間登錄`;
+      document.getElementById('lineupTitle').textContent = t.name;
       renderLineup();
       showScreen('lineupScreen');
     }
 
     function renderLineup() {
-      document.getElementById('lineupSubQuota').textContent = `當日換人額度：單日 ${subUsedDay}/4 人 ｜ 合計 ${subUsedTotal}/6 人`;
+      document.getElementById('lineupSubQuota').textContent = `${subUsedDay}/4 ｜ ${subUsedTotal}/6`;
       const grid = document.getElementById('lineupGrid');
       grid.innerHTML = '';
       lineup.forEach((r, idx) => {
@@ -1016,7 +1010,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const slot = document.createElement('div');
         slot.className = 'lineup-slot' + (pickType === 'main' && pickIdx === idx ? ' picking' : '');
         slot.innerHTML = `
-          <div class="slot-header"><span>${sec.leg} ${sec.name} (${sec.dist}km)</span><span>能力 ${r.rating}</span></div>
+          <div class="slot-header"><span>${sec.name} (${sec.dist}km)</span><span>${r.rating}</span></div>
           <div class="slot-name">${r.name} <span style="font-size:11px;color:var(--text-dim);">(${r.grade})</span></div>
           <div class="slot-tags"><span class="spec-tag">${r.spec}</span><span class="spec-tag" style="color:#9aa5b1;">${sec.from}→${sec.to}</span></div>`;
         slot.onclick = () => handleLineupClick('main', idx);
@@ -1028,7 +1022,7 @@ document.addEventListener('DOMContentLoaded', () => {
       subs.forEach((r, idx) => {
         const slot = document.createElement('div');
         slot.className = 'sub-slot' + (pickType === 'sub' && pickIdx === idx ? ' picking' : '');
-        slot.textContent = `${r.name} (${r.grade}) • 能力 ${r.rating}`;
+        slot.textContent = `${r.name} (${r.grade}) • ${r.rating}`;
         slot.onclick = () => handleLineupClick('sub', idx);
         sGrid.appendChild(slot);
       });
@@ -1038,17 +1032,13 @@ document.addEventListener('DOMContentLoaded', () => {
       sfxClick();
       if (!pickType) {
         pickType = type; pickIdx = idx;
-        document.getElementById('lineupTip').textContent = `已選取 ${type === 'main' ? lineup[idx].name : subs[idx].name}，請點另一位互換/替換`;
       } else if (pickType === type && pickIdx === idx) {
         pickType = null; pickIdx = -1;
-        document.getElementById('lineupTip').textContent = '已取消選取';
       } else if (pickType === 'main' && type === 'main') {
         [lineup[pickIdx], lineup[idx]] = [lineup[idx], lineup[pickIdx]];
         pickType = null; pickIdx = -1;
-        document.getElementById('lineupTip').textContent = '已完成區間棒次互換！';
       } else {
         if (subUsedDay >= 4 || subUsedTotal >= 6) {
-          document.getElementById('lineupTip').textContent = '已達當日換人上限（單日4人／合計6人）';
           pickType = null; pickIdx = -1;
           renderLineup();
           return;
@@ -1058,7 +1048,6 @@ document.addEventListener('DOMContentLoaded', () => {
         [lineup[mIdx], subs[sIdx]] = [subs[sIdx], lineup[mIdx]];
         subUsedDay++; subUsedTotal++;
         pickType = null; pickIdx = -1;
-        document.getElementById('lineupTip').textContent = `已完成當日換人：${lineup[mIdx].name} 投入 ${SECTIONS[mIdx].name}！`;
       }
       renderLineup();
     }
@@ -1075,15 +1064,15 @@ document.addEventListener('DOMContentLoaded', () => {
       sectionWinners = [];
 
       const evPool = [
-        { sec: 2, prog: 0.48, tag: '天候突變', title: '湘南海岸強勁逆風', desc: '海風風速驟升至 7.2m/s，領跑消耗明顯加劇。',
-          a: ['躲在集團省力', '體力 +14%，配速微降', () => { playerStamina = Math.min(100, playerStamina + 14); paceMode = 0; updatePaceButtons(); }],
-          b: ['強硬頂風推進', '速度提升 6s，體力 -10%', () => { playerBoost = 6; playerStamina = Math.max(10, playerStamina - 10); }] },
-        { sec: 4, prog: 0.42, tag: '箱根気象警報', title: '箱根山驟降大雪', desc: '標高飆升，路面薄雪與低溫導致體溫急速下降。',
-          a: ['壓低配速穩住核心', '體力 +16%，避免失速', () => { snowOn = true; playerStamina = Math.min(100, playerStamina + 16); paceMode = 0; updatePaceButtons(); }],
-          b: ['乘勢變速拉開對手', '短暫爆發 7s，體力 -12%', () => { snowOn = true; playerBoost = 7; playerStamina = Math.max(10, playerStamina - 12); }] },
-        { sec: 5, prog: 0.55, tag: '突發狀況', title: '高速下坡左膝警訊', desc: '6區連續急坡衝擊膝蓋，需要立即做出戰術判斷。',
-          a: ['縮小步幅保護膝蓋', '體力 +12%，配速略降', () => { playerStamina = Math.min(100, playerStamina + 12); paceMode = 1; updatePaceButtons(); }],
-          b: ['賭一把全力俯衝', '速度大增 6s，體力 -14%', () => { playerBoost = 6.5; playerStamina = Math.max(10, playerStamina - 14); }] }
+        { sec: 2, prog: 0.48, tag: 'EVENT', title: '1', desc: '',
+          a: ['A', '', () => { playerStamina = Math.min(100, playerStamina + 14); paceMode = 0; updatePaceButtons(); }],
+          b: ['B', '', () => { playerBoost = 6; playerStamina = Math.max(10, playerStamina - 10); }] },
+        { sec: 4, prog: 0.42, tag: 'EVENT', title: '2', desc: '',
+          a: ['A', '', () => { snowOn = true; playerStamina = Math.min(100, playerStamina + 16); paceMode = 0; updatePaceButtons(); }],
+          b: ['B', '', () => { snowOn = true; playerBoost = 7; playerStamina = Math.max(10, playerStamina - 12); }] },
+        { sec: 5, prog: 0.55, tag: 'EVENT', title: '3', desc: '',
+          a: ['A', '', () => { playerStamina = Math.min(100, playerStamina + 12); paceMode = 1; updatePaceButtons(); }],
+          b: ['B', '', () => { playerBoost = 6.5; playerStamina = Math.max(10, playerStamina - 14); }] }
       ];
       eventQueue = [evPool[Math.random() < 0.5 ? 0 : 2], evPool[1]];
       teams = TEAMS_DATA.map((t, tIdx) => {
@@ -1092,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return {
           id: t.id, name: t.name, short: t.short, color: t.color, color2: t.color2, sash: t.sash,
           isPlayer, roster, power: t.power,
-          distKm: 0, outwardSec: 0, returnSec: 0, legSplits: [], kuriage: false, curPace: 175,
+          distKm: 0, outwardSec: 0, returnSec: 0, legSplits: [], kuriage: false, curPace: 170,
           aiSeed: (tIdx + 1) * 1.37,
           aiStamina: 100,
           aiSurgeTimer: 0,
@@ -1118,7 +1107,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('btnPause').textContent = 'PAUSE';
       updatePaceButtons();
       updateRunnerCard();
-      setTicker('第103回東京箱根間往復大学駅伝競走、全21チームが大町読売新聞社前をスタート！');
+      setTicker('beta1.01');
     }
 
     function updatePaceButtons() {
@@ -1127,7 +1116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateRunnerCard() {
       const sec = SECTIONS[sectionIndex], r = playerTeam.roster[sectionIndex];
       const shoe = SHOE_MODELS[r.shoeIndex];
-      document.getElementById('rcSchool').textContent = `${playerTeam.name} • ${sec.name} ${sec.landmark}`;
+      document.getElementById('rcSchool').textContent = `${playerTeam.name} • ${sec.name}`;
       document.getElementById('rcName').textContent = `${r.name} (${r.grade})`;
       document.getElementById('rcShoes').textContent = shoe.name;
     }
@@ -1141,16 +1130,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const banner = document.getElementById('relayBanner');
       if (isDay2Start) {
         banner.style.borderLeftColor = '#e6b800';
-        document.getElementById('rbMain').textContent = '往路ゴール / 復路スタート！';
-        document.getElementById('rbSub').textContent = `箱根蘆之湖・第6区 出發｜${relayOutRunner.name} (${playerTeam.short})`;
+        document.getElementById('rbMain').textContent = '復路スタート';
+        document.getElementById('rbSub').textContent = `${relayOutRunner.name} (${playerTeam.short})`;
         sfxStart();
-        setTicker(`【復路スタート】${playerTeam.short}・${relayOutRunner.name} が箱根・芦ノ湖から勢いよく出発！`);
       } else {
         banner.style.borderLeftColor = playerTeam.kuriage ? '#e60012' : playerTeam.color;
-        document.getElementById('rbMain').textContent = playerTeam.kuriage ? '繰り上げスタート' : 'タスキリレー！';
-        document.getElementById('rbSub').textContent = `${SECTIONS[sectionIndex + 1].from}中継所｜${relayInRunner.name} → ${relayOutRunner.name}`;
+        document.getElementById('rbMain').textContent = playerTeam.kuriage ? '繰り上げスタート' : 'タスキリレー';
+        document.getElementById('rbSub').textContent = `${relayInRunner.name} → ${relayOutRunner.name}`;
         sfxRelay(!playerTeam.kuriage);
-        setTicker(`【中継所】${playerTeam.short}・${relayInRunner.name}から${relayOutRunner.name}へタスキリレー！`);
       }
       banner.classList.add('active');
     }
@@ -1177,8 +1164,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const pTotal = playerTeam.outwardSec + playerTeam.returnSec;
       const isNewRecord = pTotal < RECORD_SEC;
       const isPlayerAlliance = playerTeam.id === 'alliance';
-      document.getElementById('resSchoolLabel').textContent = playerTeam.name + (isNewRecord ? ' ★ 大会新記録!' : '');
-      document.getElementById('resRankBig').textContent = `第 ${pRank} 位` + (isPlayerAlliance ? ' (オープン参加)' : (pRank <= 10 ? ' (シード権獲得)' : ''));
+      document.getElementById('resSchoolLabel').textContent = playerTeam.name + (isNewRecord ? ' NEW' : '');
+      document.getElementById('resRankBig').textContent = `第 ${pRank} 位` + (isPlayerAlliance ? ' (OP)' : (pRank <= 10 ? ' (SEED)' : ''));
       document.getElementById('resOutward').textContent = fmtTime(playerTeam.outwardSec);
       document.getElementById('resReturn').textContent = fmtTime(playerTeam.returnSec);
       document.getElementById('resTotal').textContent = fmtTime(pTotal) + (isNewRecord ? ' NEW' : '');
@@ -1188,10 +1175,10 @@ document.addEventListener('DOMContentLoaded', () => {
       tb.innerHTML = '';
       sorted.forEach((t, i) => {
         const tot = t.outwardSec + t.returnSec;
-        const recTag = tot < RECORD_SEC ? ' <span class="seed-badge" style="background:#e6b800;color:#0b0f13;">新記録</span>' : '';
+        const recTag = tot < RECORD_SEC ? ' <span class="seed-badge" style="background:#e6b800;color:#0b0f13;">NEW</span>' : '';
         const isAlliance = t.id === 'alliance';
         const seedBadge = isAlliance
-          ? '<span class="seed-badge" style="background:#5b6770;color:#fff;">オープン</span>'
+          ? '<span class="seed-badge" style="background:#5b6770;color:#fff;">OP</span>'
           : `<span class="seed-badge ${i<10?'':'no'}">${i<10?'シード':'予選会'}</span>`;
         const tr = document.createElement('tr');
         if (t.isPlayer) tr.className = 'is-player';
@@ -1207,12 +1194,40 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    function commitSectionSplits(sec, actualLegSec) {
+      const secWinner = [...teams].sort((a, b) => b.distKm - a.distKm)[0];
+      const winTime = Math.max(1, actualLegSec + (playerTeam.distKm - secWinner.distKm) * (actualLegSec / sec.dist));
+      sectionWinners.push({
+        secName: sec.name,
+        dist: sec.dist,
+        teamName: secWinner.name,
+        runnerName: secWinner.roster[sectionIndex].name,
+        time: winTime
+      });
+      teams.forEach(t => {
+        let legTime;
+        if (t.isPlayer) {
+          legTime = actualLegSec;
+        } else {
+          const gapKm = playerTeam.distKm - t.distKm;
+          const gapSec = gapKm * (t.curPace || (sec.baseSec / sec.dist));
+          const prevTotal = t.outwardSec + t.returnSec;
+          const targetCumulative = raceTimeSec + gapSec;
+          legTime = Math.max(sec.baseSec * 0.88, targetCumulative - prevTotal);
+          t.aiLegElapsed = 0;
+        }
+        t.legSplits.push(legTime);
+        if (sectionIndex < 5) t.outwardSec += legTime;
+        else t.returnSec += legTime;
+      });
+    }
+
     function stepSim(dt) {
       if (state !== 'racing' || paused || eventActive) return;
       const scaledDt = dt * speedMult;
       const sec = SECTIONS[sectionIndex];
-      const simDt = scaledDt * (sec.baseSec / 30);
-      raceTimeSec += simDt;
+      const secStart = cumDistToSec(sectionIndex);
+      const secEnd = secStart + sec.dist;
 
       if (activeShoutBuff > 0) activeShoutBuff = Math.max(0, activeShoutBuff - scaledDt);
       if (playerBoost > 0) playerBoost = Math.max(0, playerBoost - scaledDt);
@@ -1233,12 +1248,34 @@ document.addEventListener('DOMContentLoaded', () => {
         if (relayTimer <= 0) {
           relayActive = false;
           document.getElementById('relayBanner').classList.remove('active');
+          if (sectionIndex >= 9) { finishRace(); return; }
+          sectionIndex++;
+          relayTriggered = false;
+          waterGiven45 = false;
+          waterGiven75 = false;
+          sectionStartTimeSec = raceTimeSec;
+          playerStamina = Math.min(100, playerStamina + 72);
           playerBoost = 3.2;
+          snowOn = (sectionIndex === 4);
+          teams.forEach(t => {
+            if (!t.isPlayer) {
+              t.aiStamina = Math.min(100, t.aiStamina + 65);
+              t.aiSurgeTimer = 0;
+              t.aiWater45 = false;
+              t.aiWater75 = false;
+            }
+          });
+          updateRunnerCard();
         }
+        const curSec = SECTIONS[sectionIndex] || sec;
+        const curRem = Math.max(0, (cumDistToSec(sectionIndex) + curSec.dist) - playerTeam.distKm);
+        updateHUD(curSec, curRem);
         return;
       }
 
-      const secStart = cumDistToSec(sectionIndex);
+      const simDt = scaledDt * (sec.baseSec / 30);
+      raceTimeSec += simDt;
+
       const pSecProg = clamp01((playerTeam.distKm - secStart) / sec.dist);
       const curSlope = getSlopeAt(sec.id, pSecProg);
 
@@ -1246,17 +1283,15 @@ document.addEventListener('DOMContentLoaded', () => {
         waterGiven45 = true;
         playerStamina = Math.min(100, playerStamina + 18);
         waterToastTimer = 2.0;
-        document.getElementById('waterToast').textContent = '給水站 (10km) +18%';
+        document.getElementById('waterToast').textContent = '+18%';
         document.getElementById('waterToast').classList.add('active');
-        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 順利拿到水瓶，體力回復 +18%！`);
       }
       if (!waterGiven75 && pSecProg >= 0.75) {
         waterGiven75 = true;
         playerStamina = Math.min(100, playerStamina + 18);
         waterToastTimer = 2.0;
-        document.getElementById('waterToast').textContent = '給水站 (15km) +18%';
+        document.getElementById('waterToast').textContent = '+18%';
         document.getElementById('waterToast').classList.add('active');
-        setTicker(`【給水所】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 進行終盤給水，體力回復 +18%！`);
       }
 
       for (let i = eventQueue.length - 1; i >= 0; i--) {
@@ -1272,7 +1307,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      let drain = paceMode === 2 ? 5.2 : paceMode === 1 ? 1.85 : 0.95;
+      let drain = paceMode === 2 ? 4.8 : paceMode === 1 ? 1.85 : 0.95;
       if (isDrafting) drain *= 0.75;
       if (activeShoutBuff > 0 && activeShoutType === 'calm') drain = -5.5;
       if (curSlope > 0.45) drain *= 1.18;
@@ -1282,57 +1317,59 @@ document.addEventListener('DOMContentLoaded', () => {
       const leaderDist = Math.max(...teams.map(t => t.distKm));
       teams.forEach(t => {
         const r = t.roster[sectionIndex];
-        const baseSpd = sec.dist / sec.baseSec;
-        let mult;
+        let mode;
+        let stam;
         if (t.isPlayer) {
-          mult = 0.942 + (r.rating - 85) * 0.0078 + Math.sin(raceTimeSec * 0.008 + r.rating) * 0.008;
-          if (sec.id === 5 && r.spec === '爬坡') mult += 0.030;
-          if (sec.id === 6 && r.spec === '下坡') mult += 0.030;
-          if (sec.id === 2 && r.spec === '王牌') mult += 0.022;
-          mult *= paceMode === 2 ? 1.045 : paceMode === 1 ? 1.00 : 0.962;
-          if (playerStamina < 12) mult *= 0.87; else if (playerStamina < 25) mult *= 0.94;
-          if (playerBoost > 0) mult *= 1.038;
-          if (activeShoutBuff > 0) mult *= activeShoutType === 'go' ? 1.048 : activeShoutType === 'chase' ? 1.040 : 0.975;
+          mode = paceMode;
+          stam = playerStamina;
         } else {
           const aiProg = clamp01((t.distKm - secStart) / sec.dist);
-          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 20); }
-          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 20); }
+          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
+          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
           if (t.aiSurgeTimer > 0) t.aiSurgeTimer = Math.max(0, t.aiSurgeTimer - scaledDt);
 
-          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.24);
+          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.22);
 
           const gapToLeader = leaderDist - t.distKm;
-          const canKickLate = aiProg >= 0.65 && t.aiStamina > 26;
-          const canChaseKick = gapToLeader > 0.12 && gapToLeader < 1.8 && aiProg >= 0.40 && t.aiStamina > 32;
+          const canKickLate = aiProg >= 0.70 && t.aiStamina > 30;
+          const canChaseKick = gapToLeader > 0.15 && gapToLeader < 1.5 && aiProg >= 0.50 && t.aiStamina > 40;
           if ((canKickLate || canChaseKick) && t.aiSurgeTimer <= 0) {
-            t.aiSurgeTimer = 11 + (t.aiSeed % 5);
+            t.aiSurgeTimer = 9 + (t.aiSeed % 4);
           }
 
-          if (t.aiStamina < 28 && t.aiGelLeft > 0 && aiProg > 0.30) {
+          if (t.aiStamina < 25 && t.aiGelLeft > 0 && aiProg > 0.30) {
             t.aiGelLeft--;
             t.aiStamina = Math.min(100, t.aiStamina + 28);
           }
 
-          let aiDrain = t.aiSurgeTimer > 0 ? 2.0 : 1.0;
-          if (t.aiDrafting) aiDrain *= 0.68;
-          if (curSlope > 0.45) aiDrain *= 1.05;
-          else if (curSlope < -0.45) aiDrain *= 0.35;
-          t.aiStamina = Math.max(0, t.aiStamina - aiDrain * scaledDt);
+          mode = t.aiSurgeTimer > 0 ? 2 : (t.aiStamina < 22 ? 0 : 1);
 
-          const variance = Math.sin(raceTimeSec * 0.005 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.006;
-          mult = 0.964 + (r.rating - 85) * 0.0086 + variance;
-          if (t.power >= 94) mult += 0.013;
-          else if (t.power >= 91) mult += 0.005;
-          if (sec.id === 5 && r.spec === '爬坡') mult += 0.030;
-          if (sec.id === 6 && r.spec === '下坡') mult += 0.030;
-          if (sec.id === 2 && r.spec === '王牌') mult += 0.022;
-          if (t.aiDrafting && t.aiSurgeTimer <= 0) mult += 0.010;
-          if (t.aiSurgeTimer > 0) mult += 0.036;
-          if (t.aiStamina < 12) mult *= 0.90;
-          else if (t.aiStamina < 24) mult *= 0.96;
+          let aiDrain = mode === 2 ? 4.8 : mode === 1 ? 1.85 : 0.95;
+          if (t.aiDrafting) aiDrain *= 0.75;
+          if (curSlope > 0.45) aiDrain *= 1.18;
+          else if (curSlope < -0.45 && mode !== 2) aiDrain *= 0.35;
+          t.aiStamina = Math.max(0, Math.min(100, t.aiStamina - aiDrain * scaledDt));
+          stam = t.aiStamina;
           t.aiLegElapsed = (t.aiLegElapsed || 0) + simDt;
         }
-        const spd = baseSpd * mult;
+
+        // Unified pace model: rating 96 => 180s (3:00), 170s (2:50), 155s (2:35)
+        const basePaceSec = mode === 2 ? 155 : mode === 1 ? 170 : 180;
+        let factor = 1 + (r.rating - 96) * 0.0045;
+        if (sec.id === 5 && r.spec === '爬坡') factor += 0.025;
+        if (sec.id === 6 && r.spec === '下坡') factor += 0.025;
+        if (sec.id === 2 && r.spec === '王牌') factor += 0.015;
+        if (stam < 12) factor *= 0.90;
+        else if (stam < 25) factor *= 0.95;
+
+        if (t.isPlayer) {
+          if (playerBoost > 0) factor *= 1.04;
+          if (activeShoutBuff > 0) {
+            factor *= activeShoutType === 'go' ? 1.045 : activeShoutType === 'chase' ? 1.035 : 0.985;
+          }
+        }
+
+        const spd = (1 / basePaceSec) * factor;
         t.distKm += spd * simDt;
         t.curPace = 1 / spd;
         if ((leaderDist - t.distKm) * 175 > 1200 && sectionIndex >= 3) t.kuriage = true;
@@ -1348,51 +1385,18 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const s of snowParticles) { s.x -= scaledDt * s.v * 0.65; s.y += scaledDt * s.v; if (s.y > 1) s.y = 0; if (s.x < 0) s.x = 1; }
       }
 
-      const remKm = (secStart + sec.dist) - playerTeam.distKm;
-      if (!relayTriggered && remKm <= 0.15 && sectionIndex < 9) {
+      if (playerTeam.distKm >= secEnd) {
+        playerTeam.distKm = secEnd;
+        const actualLegSec = Math.max(1, raceTimeSec - sectionStartTimeSec);
+        commitSectionSplits(sec, actualLegSec);
+        if (sectionIndex >= 9) { finishRace(); return; }
         relayTriggered = true;
         startRelayAnimation();
+        updateHUD(sec, 0);
+        return;
       }
 
-      if (playerTeam.distKm >= secStart + sec.dist) {
-        const actualLegSec = Math.max(1, raceTimeSec - sectionStartTimeSec);
-        sectionStartTimeSec = raceTimeSec;
-        const secWinner = [...teams].sort((a, b) => b.distKm - a.distKm)[0];
-        const winTime = Math.max(1, actualLegSec + (playerTeam.distKm - secWinner.distKm) * (actualLegSec / sec.dist));
-        sectionWinners.push({ secName: sec.name, dist: sec.dist, teamName: secWinner.name, runnerName: secWinner.roster[sectionIndex].name, time: winTime });
-        teams.forEach(t => {
-          let legTime;
-          if (t.isPlayer) {
-            legTime = actualLegSec;
-          } else {
-            const gapKm = playerTeam.distKm - t.distKm;
-            const gapSec = gapKm * (t.curPace || (sec.baseSec / sec.dist));
-            const prevTotal = t.outwardSec + t.returnSec;
-            const targetCumulative = raceTimeSec + gapSec;
-            legTime = Math.max(sec.baseSec * 0.88, targetCumulative - prevTotal);
-            t.aiLegElapsed = 0;
-          }
-          t.legSplits.push(legTime);
-          if (sectionIndex < 5) t.outwardSec += legTime;
-          else t.returnSec += legTime;
-        });
-
-        if (sectionIndex >= 9) { finishRace(); return; }
-        sectionIndex++; relayTriggered = false;
-        waterGiven45 = false; waterGiven75 = false;
-        playerStamina = Math.min(100, playerStamina + 72); snowOn = (sectionIndex === 4);
-        teams.forEach(t => {
-          if (!t.isPlayer) {
-            t.aiStamina = Math.min(100, t.aiStamina + 65);
-            t.aiSurgeTimer = 0;
-            t.aiWater45 = false;
-            t.aiWater75 = false;
-          }
-        });
-        updateRunnerCard();
-        setTicker(`【中継所】${SECTIONS[sectionIndex].from}中継所を通過！${SECTIONS[sectionIndex].name} (${SECTIONS[sectionIndex].landmark}) スタート！`);
-      }
-
+      const remKm = secEnd - playerTeam.distKm;
       updateHUD(sec, remKm);
     }
 
@@ -1417,7 +1421,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const pRank = pRankIdx + 1;
       if (pRank < prevRank && raceTimeSec > 10) {
         rankUpTimer = 2.0;
-        document.getElementById('rankUpBadge').textContent = `↑ 順位アップ (${prevRank}位→${pRank}位)`;
+        document.getElementById('rankUpBadge').textContent = `↑ ${prevRank}→${pRank}`;
         document.getElementById('rankUpBadge').classList.add('active');
         sfxRankUp();
       }
@@ -1487,7 +1491,6 @@ document.addEventListener('DOMContentLoaded', () => {
       ], color);
     }
 
-    /* REDESIGNED LOGOS & SILHOUETTES (NIKE SWOOSH CORRECTED, ASICS TIGER STRIPES CLEAR, ADIDAS 3-STRIPES ALIGNED) */
     function drawRacingShoe(fx, fy, ang, shoeIndex) {
       const shoeId = SHOE_MODELS[shoeIndex % SHOE_MODELS.length].id;
       const sc = tune.shoeScale;
@@ -1518,13 +1521,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ], p.heel);
         drawPoly([[4.2, 0.9 * st - rk * 0.25], [11.8, 0.9 * st - rk * 0.72], [11.2, 3.5 * st - rk * 0.65], [4.8, 3.5 * st - rk * 0.25]], p.pod);
         drawPoly([[5.5, 1.45 * st - rk * 0.3], [10.4, 1.45 * st - rk * 0.7], [10.0, 2.8 * st - rk * 0.65], [5.8, 2.8 * st - rk * 0.25]], p.out);
-        // Forward Nike Swoosh: heel-side rounded hook (-2.8), sweeping right to toe (-2.0 - rk)
         drawPoly([
           [-1.2, -2.8], [-2.8, -0.8], [-2.2, 1.1], [1.4, 1.6], [11.4, -2.0 - rk * 0.85],
           [1.6, 0.2 - rk * 0.15], [-0.4, -0.2], [-0.2, -1.8]
         ], p.sw);
         drawPoly([[-4.8, 3.45 * st], [11.8, 3.45 * st - rk * 0.55], [12.3, 4.25 * st - rk * 0.55], [-4.6, 4.25 * st]], p.out);
-
       } else if (shoeId.startsWith('asics_')) {
         const p = {
           asics_red:   { up: '#ff4233', st: '#111418', mid: '#f4f0e8', fore: '#e2d9c8', blk1: '#d91f48', blk2: '#633399' },
@@ -1543,15 +1544,12 @@ document.addEventListener('DOMContentLoaded', () => {
         ], p.fore);
         drawPoly([[1.6, 0.2], [5.2, 0.2 - rk * 0.2], [4.0, 2.0 * st - rk * 0.1], [0.4, 2.0 * st]], p.blk1);
         drawPoly([[0.4, 2.0 * st], [4.0, 2.0 * st - rk * 0.1], [3.0, 3.9 * st - rk * 0.1], [-0.6, 3.9 * st]], p.blk2);
-        // Asics Tiger Stripes: two angled diagonal bars + two spaced crossbars
         drawSeg(-2.2, -3.6, 1.2, 0.1, 1.85, 1.65, p.st);
         drawSeg(1.2, -3.7, 4.6, 0.1 - rk * 0.15, 1.85, 1.65, p.st);
         drawSeg(-3.4, -2.3, 7.6, -1.1 - rk * 0.45, 1.55, 1.25, p.st);
         drawSeg(-2.6, -0.8, 8.2, -2.5 - rk * 0.55, 1.45, 1.15, p.st);
         drawPoly([[-4.8, 3.45 * st], [11.8, 3.45 * st - rk * 0.55], [12.2, 4.25 * st - rk * 0.55], [-4.6, 4.25 * st]], '#14171a');
-
       } else {
-        // ADIDAS ADIOS PRO 4 — Bold 3-Stripes + deep iron-grey adios_silver
         const p = {
           adios_cyan:   { up: '#0082bd', mid: '#006ca3', st: '#e8edf2', accent: '#ff3b30', collar: '#004f7a', out: '#14171a' },
           adios_silver: { up: '#5a626b', mid: '#485059', st: '#ff4226', accent: '#ff4226', collar: '#343b42', out: '#111418' },
@@ -2088,7 +2086,6 @@ document.addEventListener('DOMContentLoaded', () => {
       sfxClick();
       Object.assign(tune, DEFAULT_TUNE);
       syncTuneUI();
-      setTicker('已將跑姿與跑鞋調參重置為預設值。');
     };
 
     document.getElementById('btnTuneCopy').onclick = () => {
@@ -2100,12 +2097,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ta.style.left = '-9999px';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        setTicker('已複製目前調參 JSON！直接貼回對話即可固定套用。');
-      } catch (e) {
-        setTicker('複製失敗，請手動記錄面板數值。');
-      }
+      try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(ta);
     };
 
@@ -2119,16 +2111,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const rec = type === 'calm' ? 20 : 12;
       playerStamina = Math.min(100, playerStamina + rec);
       document.getElementById('shoutCountLabel').textContent = `喊話 ${shoutLeft}/5`;
-      setTicker(`【監督車指示】${playerTeam.short}「${msg}」 (體力 +${rec}%)`);
       if (shoutLeft === 0) {
         document.getElementById('shoutGo').disabled = true;
         document.getElementById('shoutChase').disabled = true;
         document.getElementById('shoutCalm').disabled = true;
       }
     }
-    document.getElementById('shoutGo').onclick = () => useShout('go', '放開跑！最後一段拼了！');
-    document.getElementById('shoutChase').onclick = () => useShout('chase', '咬住前面那個人！別放掉！');
-    document.getElementById('shoutCalm').onclick = () => useShout('calm', '看錶，壓下來！照自己的節奏！');
+    document.getElementById('shoutGo').onclick = () => useShout('go', 'go');
+    document.getElementById('shoutChase').onclick = () => useShout('chase', 'chase');
+    document.getElementById('shoutCalm').onclick = () => useShout('calm', 'calm');
 
     document.getElementById('btnGel').onclick = () => {
       if (gelLeft <= 0 || state !== 'racing') return;
@@ -2138,9 +2129,8 @@ document.addEventListener('DOMContentLoaded', () => {
       sfxShout();
       document.getElementById('btnGel').textContent = `補膠 ${gelLeft}/3`;
       waterToastTimer = 2.0;
-      document.getElementById('waterToast').textContent = '戰術補膠 +30%';
+      document.getElementById('waterToast').textContent = '+30%';
       document.getElementById('waterToast').classList.add('active');
-      setTicker(`【補給】${playerTeam.short}・${playerTeam.roster[sectionIndex].name} 使用能量膠，體力回復 +30%！`);
       if (gelLeft === 0) document.getElementById('btnGel').disabled = true;
     };
 
