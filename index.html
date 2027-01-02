@@ -588,7 +588,7 @@
     </div>
 
     <div class="hud-ticker">
-      <div class="ticker-tag">beta1.02</div>
+      <div class="ticker-tag">beta1.03</div>
       <div class="ticker-text" id="tickerText">第103回東京箱根間往復大学駅伝競走、大手町読売新聞社前を全21チームが一斉にスタート！</div>
     </div>
 
@@ -614,7 +614,7 @@
   <div id="teamScreen" class="screen active">
     <div class="title-header">
       <div class="title-brand">
-        <div class="title-badge">beta1.02</div>
+        <div class="title-badge">beta1.03</div>
         <div>
           <div class="title-main">箱根駅伝 監督指揮模擬</div>
           <div class="title-sub">全21校 • 前掌落地＆後腳垂直連動 • 10款真實輪廓競速跑鞋</div>
@@ -660,7 +660,7 @@
   <div id="resultsScreen" class="screen">
     <div class="title-header">
       <div class="title-brand">
-        <div class="title-badge">beta1.02</div>
+        <div class="title-badge">beta1.03</div>
         <div>
           <div class="title-main">第103回 箱根駅伝 確定成績</div>
           <div class="title-sub">大手町 → 箱根蘆之湖 → 大手町 (217.1km)</div>
@@ -1112,7 +1112,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('btnPause').textContent = 'PAUSE';
       updatePaceButtons();
       updateRunnerCard();
-      setTicker('第103回東京箱根間往復大学駅伝競走、全21チームが大手町読売新聞社前をスタート！');
+      setTicker('第103回東京箱根間往復大学駅伝競走、大手町読売新聞社前を全21チームが一斉にスタート！');
     }
 
     function updatePaceButtons() {
@@ -1220,7 +1220,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const gapSec = gapKm * (t.curPace || (sec.baseSec / sec.dist));
           const prevTotal = t.outwardSec + t.returnSec;
           const targetCumulative = raceTimeSec + gapSec;
-          legTime = Math.max(sec.baseSec * 0.88, targetCumulative - prevTotal);
+          legTime = Math.max(sec.baseSec * 0.90, targetCumulative - prevTotal);
           t.aiLegElapsed = 0;
         }
         t.legSplits.push(legTime);
@@ -1281,7 +1281,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const simDt = scaledDt * (sec.baseSec / 30);
+      // Align simDt with real race clock so 217.1km matches ~10:37-11:05
+      const simDt = scaledDt * (sec.baseSec / 26.8);
       raceTimeSec += simDt;
 
       const pSecProg = clamp01((playerTeam.distKm - secStart) / sec.dist);
@@ -1364,12 +1365,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const basePaceSec = mode === 2 ? 155 : mode === 1 ? 170 : 180;
-        let factor = 1 + (r.rating - 96) * 0.0045;
+        let factor = 1 + (r.rating - 96) * 0.0085;
         if (sec.id === 5 && r.spec === '爬坡') factor += 0.025;
         if (sec.id === 6 && r.spec === '下坡') factor += 0.025;
         if (sec.id === 2 && r.spec === '王牌') factor += 0.015;
-        if (stam < 12) factor *= 0.90;
-        else if (stam < 25) factor *= 0.95;
+        if (stam < 12) factor *= 0.88;
+        else if (stam < 25) factor *= 0.94;
 
         if (t.isPlayer) {
           if (playerBoost > 0) factor *= 1.04;
