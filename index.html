@@ -1265,8 +1265,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (sec.id === 5 && r.spec === '爬坡') factor += 0.025;
       if (sec.id === 6 && r.spec === '下坡') factor += 0.025;
       if (sec.id === 2 && r.spec === '王牌') factor += 0.015;
-      if (stamina < 12) factor *= 0.88;
-      else if (stamina < 25) factor *= 0.94;
+      if (stamina < 12) factor *= 0.95;
+      else if (stamina < 25) factor *= 0.975;
 
       if (t.isPlayer) {
         if (playerBoost > 0) factor *= 1.04;
