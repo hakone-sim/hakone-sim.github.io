@@ -762,16 +762,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const SECTIONS = [
-      { id:1, leg:'往路', name:'第1区', dist:21.3, from:'大手町', to:'鶴見', env:'晴 5.8℃ / 北風 1.4m', landmark:'六郷橋', baseSec:3680 },
-      { id:2, leg:'往路', name:'第2区', dist:23.1, from:'鶴見', to:'戸塚', env:'晴 7.4℃ / 北北東 2.1m', landmark:'横浜港・権太坂', baseSec:3980 },
-      { id:3, leg:'往路', name:'第3区', dist:21.4, from:'戸塚', to:'平塚', env:'快晴 9.2℃ / 南風 2.8m', landmark:'湘南海岸・富士山', baseSec:3690 },
-      { id:4, leg:'往路', name:'第4区', dist:20.9, from:'平塚', to:'小田原', env:'晴 9.8℃ / 西風 1.9m', landmark:'酒匂橋・松並木', baseSec:3660 },
-      { id:5, leg:'往路', name:'第5区', dist:20.8, from:'小田原', to:'箱根町', env:'曇 2.4℃ / 強風 4.8m', landmark:'箱根山・鳥居', baseSec:4240 },
-      { id:6, leg:'復路', name:'第6区', dist:20.8, from:'箱根町', to:'小田原', env:'晴 1.6℃ / 冷風 3.2m', landmark:'蘆之湖・山下り', baseSec:3470 },
-      { id:7, leg:'復路', name:'第7区', dist:21.3, from:'小田原', to:'平塚', env:'晴 6.8℃ / 北風 2.0m', landmark:'二宮・湘南', baseSec:3720 },
-      { id:8, leg:'復路', name:'第8区', dist:21.4, from:'平塚', to:'戸塚', env:'晴 9.5℃ / 東南東 1.8m', landmark:'湘南・遊行寺坂', baseSec:3810 },
-      { id:9, leg:'復路', name:'第9区', dist:23.1, from:'戸塚', to:'鶴見', env:'晴 10.2℃ / 南風 2.2m', landmark:'権太坂・横浜港', baseSec:4060 },
-      { id:10, leg:'復路', name:'第10区', dist:23.0, from:'鶴見', to:'大手町', env:'晴 10.8℃ / 北風 1.6m', landmark:'六郷橋・皇居', baseSec:4100 }
+      { id:1, leg:'往路', name:'第1区', dist:21.3, from:'大手町', to:'鶴見', env:'晴 5.8℃ / 北風 1.4m', landmark:'六郷橋', baseSec:3660 },
+      { id:2, leg:'往路', name:'第2区', dist:23.1, from:'鶴見', to:'戸塚', env:'晴 7.4℃ / 北北東 2.1m', landmark:'横浜港・権太坂', baseSec:3950 },
+      { id:3, leg:'往路', name:'第3区', dist:21.4, from:'戸塚', to:'平塚', env:'快晴 9.2℃ / 南風 2.8m', landmark:'湘南海岸・富士山', baseSec:3660 },
+      { id:4, leg:'往路', name:'第4区', dist:20.9, from:'平塚', to:'小田原', env:'晴 9.8℃ / 西風 1.9m', landmark:'酒匂橋・松並木', baseSec:3640 },
+      { id:5, leg:'往路', name:'第5区', dist:20.8, from:'小田原', to:'箱根町', env:'曇 2.4℃ / 強風 4.8m', landmark:'箱根山・鳥居', baseSec:4190 },
+      { id:6, leg:'復路', name:'第6区', dist:20.8, from:'箱根町', to:'小田原', env:'晴 1.6℃ / 冷風 3.2m', landmark:'蘆之湖・山下り', baseSec:3440 },
+      { id:7, leg:'復路', name:'第7区', dist:21.3, from:'小田原', to:'平塚', env:'晴 6.8℃ / 北風 2.0m', landmark:'二宮・湘南', baseSec:3700 },
+      { id:8, leg:'復路', name:'第8区', dist:21.4, from:'平塚', to:'戸塚', env:'晴 9.5℃ / 東南東 1.8m', landmark:'湘南・遊行寺坂', baseSec:3790 },
+      { id:9, leg:'復路', name:'第9区', dist:23.1, from:'戸塚', to:'鶴見', env:'晴 10.2℃ / 南風 2.2m', landmark:'権太坂・横浜港', baseSec:4030 },
+      { id:10, leg:'復路', name:'第10区', dist:23.0, from:'鶴見', to:'大手町', env:'晴 10.8℃ / 北風 1.6m', landmark:'六郷橋・皇居', baseSec:4060 }
     ];
 
     function getSlopeAt(secId, prog) {
@@ -1285,49 +1285,51 @@ document.addEventListener('DOMContentLoaded', () => {
         const baseSpd = sec.dist / sec.baseSec;
         let mult;
         if (t.isPlayer) {
-          mult = 0.94 + (r.rating - 85) * 0.0085 + Math.sin(raceTimeSec * 0.008 + r.rating) * 0.012;
-          if (sec.id === 5 && r.spec === '爬坡') mult += 0.045;
-          if (sec.id === 6 && r.spec === '下坡') mult += 0.045;
-          if (sec.id === 2 && r.spec === '王牌') mult += 0.03;
-          mult *= paceMode === 2 ? 1.075 : paceMode === 1 ? 1.01 : 0.965;
-          if (playerStamina < 12) mult *= 0.86; else if (playerStamina < 25) mult *= 0.94;
-          if (playerBoost > 0) mult *= 1.06;
-          if (activeShoutBuff > 0) mult *= activeShoutType === 'go' ? 1.08 : activeShoutType === 'chase' ? 1.065 : 0.97;
+          mult = 0.942 + (r.rating - 85) * 0.0078 + Math.sin(raceTimeSec * 0.008 + r.rating) * 0.008;
+          if (sec.id === 5 && r.spec === '爬坡') mult += 0.030;
+          if (sec.id === 6 && r.spec === '下坡') mult += 0.030;
+          if (sec.id === 2 && r.spec === '王牌') mult += 0.022;
+          mult *= paceMode === 2 ? 1.045 : paceMode === 1 ? 1.00 : 0.962;
+          if (playerStamina < 12) mult *= 0.87; else if (playerStamina < 25) mult *= 0.94;
+          if (playerBoost > 0) mult *= 1.038;
+          if (activeShoutBuff > 0) mult *= activeShoutType === 'go' ? 1.048 : activeShoutType === 'chase' ? 1.040 : 0.975;
         } else {
           const aiProg = clamp01((t.distKm - secStart) / sec.dist);
-          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
-          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
+          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 20); }
+          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 20); }
           if (t.aiSurgeTimer > 0) t.aiSurgeTimer = Math.max(0, t.aiSurgeTimer - scaledDt);
 
-          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.22);
+          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.24);
 
           const gapToLeader = leaderDist - t.distKm;
-          const canKickLate = aiProg >= 0.72 && t.aiStamina > 34;
-          const canChaseKick = gapToLeader > 0.18 && gapToLeader < 1.35 && aiProg >= 0.55 && t.aiStamina > 45;
-          if ((canKickLate || canChaseKick) && t.aiSurgeTimer <= 0 && ((Math.floor(t.aiSeed * 10) + sectionIndex) % 2 === 0 || aiProg >= 0.82)) {
-            t.aiSurgeTimer = 9 + (t.aiSeed % 4);
+          const canKickLate = aiProg >= 0.65 && t.aiStamina > 26;
+          const canChaseKick = gapToLeader > 0.12 && gapToLeader < 1.8 && aiProg >= 0.40 && t.aiStamina > 32;
+          if ((canKickLate || canChaseKick) && t.aiSurgeTimer <= 0) {
+            t.aiSurgeTimer = 11 + (t.aiSeed % 5);
           }
 
-          if (t.aiStamina < 22 && t.aiGelLeft > 0 && aiProg > 0.35) {
+          if (t.aiStamina < 28 && t.aiGelLeft > 0 && aiProg > 0.30) {
             t.aiGelLeft--;
-            t.aiStamina = Math.min(100, t.aiStamina + 24);
+            t.aiStamina = Math.min(100, t.aiStamina + 28);
           }
 
-          let aiDrain = t.aiSurgeTimer > 0 ? 3.8 : 1.55;
-          if (t.aiDrafting) aiDrain *= 0.75;
-          if (curSlope > 0.45) aiDrain *= 1.15;
-          else if (curSlope < -0.45) aiDrain *= 0.45;
+          let aiDrain = t.aiSurgeTimer > 0 ? 2.0 : 1.0;
+          if (t.aiDrafting) aiDrain *= 0.68;
+          if (curSlope > 0.45) aiDrain *= 1.05;
+          else if (curSlope < -0.45) aiDrain *= 0.35;
           t.aiStamina = Math.max(0, t.aiStamina - aiDrain * scaledDt);
 
-          const variance = Math.sin(raceTimeSec * 0.005 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.008;
-          mult = 0.945 + (r.rating - 85) * 0.0072 + variance;
-          if (sec.id === 5 && r.spec === '爬坡') mult += 0.032;
-          if (sec.id === 6 && r.spec === '下坡') mult += 0.032;
-          if (sec.id === 2 && r.spec === '王牌') mult += 0.024;
+          const variance = Math.sin(raceTimeSec * 0.005 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.006;
+          mult = 0.964 + (r.rating - 85) * 0.0086 + variance;
+          if (t.power >= 94) mult += 0.013;
+          else if (t.power >= 91) mult += 0.005;
+          if (sec.id === 5 && r.spec === '爬坡') mult += 0.030;
+          if (sec.id === 6 && r.spec === '下坡') mult += 0.030;
+          if (sec.id === 2 && r.spec === '王牌') mult += 0.022;
           if (t.aiDrafting && t.aiSurgeTimer <= 0) mult += 0.010;
-          if (t.aiSurgeTimer > 0) mult += 0.042;
-          if (t.aiStamina < 12) mult *= 0.85;
-          else if (t.aiStamina < 24) mult *= 0.93;
+          if (t.aiSurgeTimer > 0) mult += 0.036;
+          if (t.aiStamina < 12) mult *= 0.90;
+          else if (t.aiStamina < 24) mult *= 0.96;
           t.aiLegElapsed = (t.aiLegElapsed || 0) + simDt;
         }
         const spd = baseSpd * mult;
