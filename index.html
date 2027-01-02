@@ -559,7 +559,7 @@
           <div class="rc-shoes" id="rcShoes">NIKE ALPHAFLY 3 — 螢光黃綠/藍橘氣墊</div>
         </div>
         <div class="rc-pace-box">
-          <div class="rc-pace-val" id="rcPace">2:51</div>
+          <div class="rc-pace-val" id="rcPace">3:03</div>
           <div class="rc-pace-lbl">/km</div>
         </div>
       </div>
@@ -588,7 +588,7 @@
     </div>
 
     <div class="hud-ticker">
-      <div class="ticker-tag">beta1.04</div>
+      <div class="ticker-tag">beta1.35</div>
       <div class="ticker-text" id="tickerText">第103回東京箱根間往復大学駅伝競走、大手町読売新聞社前を全21チームが一斉にスタート！</div>
     </div>
 
@@ -772,14 +772,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const RACE_CONSTS = {
       simDivisor: 30,
       draftWindowKm: 0.22,
-      paceSecPerKm: { push: 155, cruise: 170, draft: 180 },
+      paceSecPerKm: { push: 166, cruise: 183, draft: 193 },
       costPerKm: { push: 13.2, cruise: 3.5, draft: 1.5 },
       draftMult: 0.75,
       climbMult: 1.18,
       descentMult: 0.35,
       calmHealPerKm: 2.2,
       waterHealPct: 18,
-      aiGelHealPct: 28,
+      aiGelHealPct: 18,
       playerGelHealPct: 30
     };
 
@@ -1105,7 +1105,7 @@ document.addEventListener('DOMContentLoaded', () => {
           aiSeed: (tIdx + 1) * 1.37,
           aiStamina: 100,
           aiSurgeTimer: 0,
-          aiGelLeft: 2,
+          aiGelLeft: 1,
           aiWater45: false,
           aiWater75: false,
           aiDrafting: false,
