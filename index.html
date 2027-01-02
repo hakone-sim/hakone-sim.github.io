@@ -1282,7 +1282,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Align simDt with real race clock so half-course ~5:15 and total ~10:37-11:05
-      const simDt = scaledDt * (sec.baseSec / 0.30);
+      const simDt = scaledDt * (sec.baseSec / 30);
       raceTimeSec += simDt;
 
       const pSecProg = clamp01((playerTeam.distKm - secStart) / sec.dist);
