@@ -623,7 +623,7 @@
         <div class="title-badge">2027 第103回</div>
         <div>
           <div class="title-main">箱根駅伝 監督指揮模擬</div>
-          <div class="title-sub">全21校 • 前掌落地＆後腳垂直連動 • 10款切面向量競速跑鞋 • AI巡航對齊 10:40</div>
+          <div class="title-sub">全21校 • 前掌落地＆後腳垂直連動 • 10款真實輪廓競速跑鞋 • AI巡航對齊＆後程加速</div>
         </div>
       </div>
       <div style="font-size:12px;color:var(--text-dim);">選擇一所大學開始排陣</div>
@@ -762,16 +762,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const SECTIONS = [
-      { id:1, leg:'往路', name:'第1区', dist:21.3, from:'大手町', to:'鶴見', env:'晴 5.8℃ / 北風 1.4m', landmark:'六郷橋', baseSec:3660 },
-      { id:2, leg:'往路', name:'第2区', dist:23.1, from:'鶴見', to:'戸塚', env:'晴 7.4℃ / 北北東 2.1m', landmark:'横浜港・権太坂', baseSec:3950 },
-      { id:3, leg:'往路', name:'第3区', dist:21.4, from:'戸塚', to:'平塚', env:'快晴 9.2℃ / 南風 2.8m', landmark:'湘南海岸・富士山', baseSec:3660 },
-      { id:4, leg:'往路', name:'第4区', dist:20.9, from:'平塚', to:'小田原', env:'晴 9.8℃ / 西風 1.9m', landmark:'酒匂橋・松並木', baseSec:3640 },
-      { id:5, leg:'往路', name:'第5区', dist:20.8, from:'小田原', to:'箱根町', env:'曇 2.4℃ / 強風 4.8m', landmark:'箱根山・鳥居', baseSec:4190 },
-      { id:6, leg:'復路', name:'第6区', dist:20.8, from:'箱根町', to:'小田原', env:'晴 1.6℃ / 冷風 3.2m', landmark:'蘆之湖・山下り', baseSec:3440 },
-      { id:7, leg:'復路', name:'第7区', dist:21.3, from:'小田原', to:'平塚', env:'晴 6.8℃ / 北風 2.0m', landmark:'二宮・湘南', baseSec:3700 },
-      { id:8, leg:'復路', name:'第8区', dist:21.4, from:'平塚', to:'戸塚', env:'晴 9.5℃ / 東南東 1.8m', landmark:'湘南・遊行寺坂', baseSec:3790 },
-      { id:9, leg:'復路', name:'第9区', dist:23.1, from:'戸塚', to:'鶴見', env:'晴 10.2℃ / 南風 2.2m', landmark:'権太坂・横浜港', baseSec:4030 },
-      { id:10, leg:'復路', name:'第10区', dist:23.0, from:'鶴見', to:'大手町', env:'晴 10.8℃ / 北風 1.6m', landmark:'六郷橋・皇居', baseSec:4060 }
+      { id:1, leg:'往路', name:'第1区', dist:21.3, from:'大手町', to:'鶴見', env:'晴 5.8℃ / 北風 1.4m', landmark:'六郷橋', baseSec:3680 },
+      { id:2, leg:'往路', name:'第2区', dist:23.1, from:'鶴見', to:'戸塚', env:'晴 7.4℃ / 北北東 2.1m', landmark:'横浜港・権太坂', baseSec:3980 },
+      { id:3, leg:'往路', name:'第3区', dist:21.4, from:'戸塚', to:'平塚', env:'快晴 9.2℃ / 南風 2.8m', landmark:'湘南海岸・富士山', baseSec:3690 },
+      { id:4, leg:'往路', name:'第4区', dist:20.9, from:'平塚', to:'小田原', env:'晴 9.8℃ / 西風 1.9m', landmark:'酒匂橋・松並木', baseSec:3660 },
+      { id:5, leg:'往路', name:'第5区', dist:20.8, from:'小田原', to:'箱根町', env:'曇 2.4℃ / 強風 4.8m', landmark:'箱根山・鳥居', baseSec:4240 },
+      { id:6, leg:'復路', name:'第6区', dist:20.8, from:'箱根町', to:'小田原', env:'晴 1.6℃ / 冷風 3.2m', landmark:'蘆之湖・山下り', baseSec:3470 },
+      { id:7, leg:'復路', name:'第7区', dist:21.3, from:'小田原', to:'平塚', env:'晴 6.8℃ / 北風 2.0m', landmark:'二宮・湘南', baseSec:3720 },
+      { id:8, leg:'復路', name:'第8区', dist:21.4, from:'平塚', to:'戸塚', env:'晴 9.5℃ / 東南東 1.8m', landmark:'湘南・遊行寺坂', baseSec:3810 },
+      { id:9, leg:'復路', name:'第9区', dist:23.1, from:'戸塚', to:'鶴見', env:'晴 10.2℃ / 南風 2.2m', landmark:'権太坂・横浜港', baseSec:4060 },
+      { id:10, leg:'復路', name:'第10区', dist:23.0, from:'鶴見', to:'大手町', env:'晴 10.8℃ / 北風 1.6m', landmark:'六郷橋・皇居', baseSec:4100 }
     ];
 
     function getSlopeAt(secId, prog) {
@@ -1285,51 +1285,49 @@ document.addEventListener('DOMContentLoaded', () => {
         const baseSpd = sec.dist / sec.baseSec;
         let mult;
         if (t.isPlayer) {
-          mult = 0.942 + (r.rating - 85) * 0.0078 + Math.sin(raceTimeSec * 0.008 + r.rating) * 0.008;
-          if (sec.id === 5 && r.spec === '爬坡') mult += 0.030;
-          if (sec.id === 6 && r.spec === '下坡') mult += 0.030;
-          if (sec.id === 2 && r.spec === '王牌') mult += 0.022;
-          mult *= paceMode === 2 ? 1.045 : paceMode === 1 ? 1.00 : 0.962;
-          if (playerStamina < 12) mult *= 0.87; else if (playerStamina < 25) mult *= 0.94;
-          if (playerBoost > 0) mult *= 1.038;
-          if (activeShoutBuff > 0) mult *= activeShoutType === 'go' ? 1.048 : activeShoutType === 'chase' ? 1.040 : 0.975;
+          mult = 0.94 + (r.rating - 85) * 0.0085 + Math.sin(raceTimeSec * 0.008 + r.rating) * 0.012;
+          if (sec.id === 5 && r.spec === '爬坡') mult += 0.045;
+          if (sec.id === 6 && r.spec === '下坡') mult += 0.045;
+          if (sec.id === 2 && r.spec === '王牌') mult += 0.03;
+          mult *= paceMode === 2 ? 1.075 : paceMode === 1 ? 1.01 : 0.965;
+          if (playerStamina < 12) mult *= 0.86; else if (playerStamina < 25) mult *= 0.94;
+          if (playerBoost > 0) mult *= 1.06;
+          if (activeShoutBuff > 0) mult *= activeShoutType === 'go' ? 1.08 : activeShoutType === 'chase' ? 1.065 : 0.97;
         } else {
           const aiProg = clamp01((t.distKm - secStart) / sec.dist);
-          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 20); }
-          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 20); }
+          if (!t.aiWater45 && aiProg >= 0.45) { t.aiWater45 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
+          if (!t.aiWater75 && aiProg >= 0.75) { t.aiWater75 = true; t.aiStamina = Math.min(100, t.aiStamina + 18); }
           if (t.aiSurgeTimer > 0) t.aiSurgeTimer = Math.max(0, t.aiSurgeTimer - scaledDt);
 
-          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.24);
+          t.aiDrafting = teams.some(o => o.id !== t.id && o.distKm > t.distKm && (o.distKm - t.distKm) < 0.22);
 
           const gapToLeader = leaderDist - t.distKm;
-          const canKickLate = aiProg >= 0.65 && t.aiStamina > 26;
-          const canChaseKick = gapToLeader > 0.12 && gapToLeader < 1.8 && aiProg >= 0.40 && t.aiStamina > 32;
-          if ((canKickLate || canChaseKick) && t.aiSurgeTimer <= 0) {
-            t.aiSurgeTimer = 11 + (t.aiSeed % 5);
+          const canKickLate = aiProg >= 0.72 && t.aiStamina > 34;
+          const canChaseKick = gapToLeader > 0.18 && gapToLeader < 1.35 && aiProg >= 0.55 && t.aiStamina > 45;
+          if ((canKickLate || canChaseKick) && t.aiSurgeTimer <= 0 && ((Math.floor(t.aiSeed * 10) + sectionIndex) % 2 === 0 || aiProg >= 0.82)) {
+            t.aiSurgeTimer = 9 + (t.aiSeed % 4);
           }
 
-          if (t.aiStamina < 28 && t.aiGelLeft > 0 && aiProg > 0.30) {
+          if (t.aiStamina < 22 && t.aiGelLeft > 0 && aiProg > 0.35) {
             t.aiGelLeft--;
-            t.aiStamina = Math.min(100, t.aiStamina + 28);
+            t.aiStamina = Math.min(100, t.aiStamina + 24);
           }
 
-          let aiDrain = t.aiSurgeTimer > 0 ? 2.0 : 1.0;
-          if (t.aiDrafting) aiDrain *= 0.68;
-          if (curSlope > 0.45) aiDrain *= 1.05;
-          else if (curSlope < -0.45) aiDrain *= 0.35;
+          let aiDrain = t.aiSurgeTimer > 0 ? 3.8 : 1.55;
+          if (t.aiDrafting) aiDrain *= 0.75;
+          if (curSlope > 0.45) aiDrain *= 1.15;
+          else if (curSlope < -0.45) aiDrain *= 0.45;
           t.aiStamina = Math.max(0, t.aiStamina - aiDrain * scaledDt);
 
-          const variance = Math.sin(raceTimeSec * 0.005 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.006;
-          mult = 0.964 + (r.rating - 85) * 0.0086 + variance;
-          if (t.power >= 94) mult += 0.013;
-          else if (t.power >= 91) mult += 0.005;
-          if (sec.id === 5 && r.spec === '爬坡') mult += 0.030;
-          if (sec.id === 6 && r.spec === '下坡') mult += 0.030;
-          if (sec.id === 2 && r.spec === '王牌') mult += 0.022;
+          const variance = Math.sin(raceTimeSec * 0.005 + t.aiSeed * 3.1 + sectionIndex * 1.7) * 0.008;
+          mult = 0.945 + (r.rating - 85) * 0.0072 + variance;
+          if (sec.id === 5 && r.spec === '爬坡') mult += 0.032;
+          if (sec.id === 6 && r.spec === '下坡') mult += 0.032;
+          if (sec.id === 2 && r.spec === '王牌') mult += 0.024;
           if (t.aiDrafting && t.aiSurgeTimer <= 0) mult += 0.010;
-          if (t.aiSurgeTimer > 0) mult += 0.036;
-          if (t.aiStamina < 12) mult *= 0.90;
-          else if (t.aiStamina < 24) mult *= 0.96;
+          if (t.aiSurgeTimer > 0) mult += 0.042;
+          if (t.aiStamina < 12) mult *= 0.85;
+          else if (t.aiStamina < 24) mult *= 0.93;
           t.aiLegElapsed = (t.aiLegElapsed || 0) + simDt;
         }
         const spd = baseSpd * mult;
@@ -1487,132 +1485,91 @@ document.addEventListener('DOMContentLoaded', () => {
       ], color);
     }
 
-    /* FACETED LOW-POLY RACING SHOES (NO STROKE, MULTI-FACET SHADING, 25170.png STYLE) */
-    function drawFacetedShoe(opts = {}) {
-      const {
-        upperLight  = '#f4f2ec',
-        upperMid    = '#e3dfd6',
-        upperShade  = '#cbc6bc',
-        stripe      = '#15191e',
-        collar      = '#e61c24',
-        collarShade = '#b81018',
-        laceTag     = '#bdbab3',
-        midLight    = '#f2efe6',
-        midMid      = '#ddd8ca',
-        midShade    = '#c4beae',
-        sole        = '#aba596'
-      } = opts;
-
-      drawPoly([
-        [-19.5, -13.5], [-15.8, -13.5], [-6.8, -7.2], [2.2, -9.2],
-        [1.4, -3.5], [-14.2, -3.8], [-20.8, -4.5]
-      ], collar);
-      drawPoly([
-        [-19.5, -13.5], [-17.4, -13.5], [-18.2, -4.2], [-20.8, -4.5]
-      ], collarShade);
-
-      drawPoly([
-        [-20.8, -4.5], [-14.2, -3.8], [-4.5, 2.2], [-12.8, 7.6], [-22.6, 7.4]
-      ], upperShade);
-      drawPoly([
-        [-14.2, -3.8], [-2.5, -11.8], [6.2, -7.2], [3.5, 3.6], [-4.5, 2.2]
-      ], upperLight);
-      drawPoly([
-        [-14.2, -3.8], [-4.5, 2.2], [-12.8, 7.6], [-16.6, 2.1]
-      ], upperMid);
-
-      [6.2, 11.4, 16.6, 21.6].forEach((lx, i) => {
-        const topY = -7.2 + i * 2.3;
-        const h = 4.6 - i * 0.4;
-        drawPoly([
-          [lx, topY], [lx + 3.4, topY + 1.5], [lx + 2.2, topY + h + 1.5], [lx - 1.2, topY + h]
-        ], laceTag);
-      });
-
-      drawPoly([
-        [6.2, -7.2], [25.6, -2.2], [29.4, 3.4], [14.5, 6.4], [3.5, 3.6]
-      ], upperLight);
-      drawPoly([
-        [25.6, -2.2], [29.4, 3.4], [27.8, 5.2], [23.8, 1.4]
-      ], upperShade);
-
-      [
-        [[-17.2, 10.6], [4.2, -2.2], [10.4, -1.3], [-10.8, 11.2]],
-        [[-7.8, 11.6], [12.4, -0.6], [18.4, 0.4], [-1.8, 12.2]],
-        [[2.4, 12.5], [20.6, 1.2], [26.5, 2.0], [8.4, 13.1]]
-      ].forEach(poly => drawPoly(poly, stripe));
-
-      drawPoly([
-        [-23.6, 7.4], [-12.8, 7.6], [3.5, 3.6], [14.5, 6.4], [29.4, 3.4],
-        [26.2, 11.8], [14.6, 16.4], [-11.5, 16.4], [-26.5, 12.6]
-      ], midLight);
-      drawPoly([
-        [-23.6, 7.4], [-17.4, 9.8], [-14.2, 15.2], [-26.5, 12.6]
-      ], midShade);
-      drawPoly([
-        [-11.8, 9.4], [-5.2, 16.4], [4.8, 16.4], [-8.6, 9.2]
-      ], midMid);
-      drawPoly([
-        [29.4, 3.4], [26.2, 11.8], [14.6, 16.4], [11.2, 15.2], [23.8, 9.6]
-      ], midShade);
-      drawPoly([
-        [-26.5, 12.6], [-11.5, 16.4], [14.6, 16.4], [16.8, 17.4], [-11.8, 17.4]
-      ], sole);
-    }
-
+    /* REDESIGNED LOGOS & SILHOUETTES (NIKE SWOOSH CORRECTED, ASICS TIGER STRIPES CLEAR, ADIDAS 3-STRIPES ALIGNED) */
     function drawRacingShoe(fx, fy, ang, shoeIndex) {
       const shoeId = SHOE_MODELS[shoeIndex % SHOE_MODELS.length].id;
-      const sc = tune.shoeScale * 0.56;
+      const sc = tune.shoeScale;
       const st = tune.stackHeight;
-      const rk = tune.rockerAngle * 6.0;
+      const rk = tune.rockerAngle * 9.0;
 
       ctx.save();
       ctx.translate(fx, fy);
       ctx.rotate(ang);
-      ctx.scale(sc, sc * (0.78 + 0.22 * st));
-      ctx.translate(-2, -6 - rk);
+      ctx.scale(sc, sc);
 
-      if (shoeId === 'adios_white') {
-        drawFacetedShoe();
-      } else if (shoeId === 'adios_silver') {
-        drawFacetedShoe({
-          upperLight: '#666e78', upperMid: '#535b64', upperShade: '#3e454d',
-          stripe: '#ff4226', collar: '#323840', collarShade: '#22272d',
-          laceTag: '#7c8590', midLight: '#5a626b', midMid: '#464d56',
-          midShade: '#353b42', sole: '#202429'
-        });
-      } else if (shoeId === 'adios_cyan') {
-        drawFacetedShoe({
-          upperLight: '#1c9ad6', upperMid: '#127db3', upperShade: '#0b5c87',
-          stripe: '#eef3f7', collar: '#0d476b', collarShade: '#072f47',
-          laceTag: '#8ecae6', midLight: '#1484bd', midMid: '#0e6694',
-          midShade: '#094b6e', sole: '#0f1c24'
-        });
-      } else if (shoeId.startsWith('af3_')) {
+      if (shoeId.startsWith('af3_')) {
         const p = {
-          af3_volt:    { l: '#ebff42', m: '#c8e61e', s: '#9ab510', k: '#ff5e1a', b: '#1b2c6b' },
-          af3_pink:    { l: '#faf7fb', m: '#e8d8ec', s: '#c7b0ce', k: '#ff2b88', b: '#24182b' },
-          af3_yellow:  { l: '#ffca1a', m: '#e6a800', s: '#b58100', k: '#0066ff', b: '#3b1d7a' },
-          af3_crimson: { l: '#ff4d3d', m: '#dc3326', s: '#a82016', k: '#32d49c', b: '#16382d' }
+          af3_volt:   { up: '#dfff2a', sw: '#152042', mid: '#e6ff32', heel: '#1e2c6b', pod: '#ff5216', out: '#14171a' },
+          af3_pink:   { up: '#f7f8fa', sw: '#111418', mid: '#f2e8f5', heel: '#cf1f91', pod: '#ff2480', out: '#14171a' },
+          af3_yellow: { up: '#ffb800', sw: '#1e2030', mid: '#e6ff32', heel: '#522496', pod: '#0062ff', out: '#14171a' },
+          af3_crimson:{ up: '#ff3b30', sw: '#ff9d14', mid: '#b0ebd1', heel: '#182923', pod: '#135e3e', out: '#14171a' }
         }[shoeId];
-        drawFacetedShoe({
-          upperLight: p.l, upperMid: p.m, upperShade: p.s,
-          stripe: p.b, collar: p.k, collarShade: p.s,
-          laceTag: p.m, midLight: p.l, midMid: p.k, midShade: p.b, sole: '#14171c'
-        });
+        drawPoly([
+          [-6.2, -5.0], [-4.2, -6.2], [-2.2, -3.5], [3.8, -3.4], [11.6, -1.7 - rk * 0.85], [14.0, 0.2 - rk], [-6.6, 0.2]
+        ], p.up);
+        drawPoly([
+          [-6.6, 0.2], [14.0, 0.2 - rk], [14.8, 2.2 * st - rk], [11.4, 3.8 * st - rk * 0.55],
+          [3.6, 3.9 * st], [-4.8, 4.0 * st], [-8.0, 1.3 * st]
+        ], p.mid);
+        drawPoly([
+          [-8.0, 1.3 * st], [-4.8, 4.0 * st], [1.8, 4.0 * st], [0.2, 0.2], [-6.6, 0.2]
+        ], p.heel);
+        drawPoly([[4.2, 0.9 * st - rk * 0.25], [11.8, 0.9 * st - rk * 0.72], [11.2, 3.5 * st - rk * 0.65], [4.8, 3.5 * st - rk * 0.25]], p.pod);
+        drawPoly([[5.5, 1.45 * st - rk * 0.3], [10.4, 1.45 * st - rk * 0.7], [10.0, 2.8 * st - rk * 0.65], [5.8, 2.8 * st - rk * 0.25]], p.out);
+        // Forward Nike Swoosh: heel-side rounded hook (-2.8), sweeping right to toe (-2.0 - rk)
+        drawPoly([
+          [-1.2, -2.8], [-2.8, -0.8], [-2.2, 1.1], [1.4, 1.6], [11.4, -2.0 - rk * 0.85],
+          [1.6, 0.2 - rk * 0.15], [-0.4, -0.2], [-0.2, -1.8]
+        ], p.sw);
+        drawPoly([[-4.8, 3.45 * st], [11.8, 3.45 * st - rk * 0.55], [12.3, 4.25 * st - rk * 0.55], [-4.6, 4.25 * st]], p.out);
+
+      } else if (shoeId.startsWith('asics_')) {
+        const p = {
+          asics_red:   { up: '#ff4233', st: '#111418', mid: '#f4f0e8', fore: '#e2d9c8', blk1: '#d91f48', blk2: '#633399' },
+          asics_white: { up: '#f5f7f9', st: '#111418', mid: '#f2f4f7', fore: '#3133bd', blk1: '#14171a', blk2: '#14171a' },
+          asics_green: { up: '#2de361', st: '#111418', mid: '#f2f4f7', fore: '#dde2e8', blk1: '#14171a', blk2: '#2de361' }
+        }[shoeId];
+        drawPoly([
+          [-6.0, -4.6], [-3.2, -4.2], [2.2, -4.2], [12.0, -1.6 - rk * 0.85], [14.0, 0.2 - rk], [-6.4, 0.2]
+        ], p.up);
+        drawPoly([
+          [-6.4, 0.2], [14.0, 0.2 - rk], [14.5, 2.2 * st - rk], [11.4, 3.9 * st - rk * 0.55],
+          [-4.8, 4.0 * st], [-7.2, 1.4 * st]
+        ], p.mid);
+        drawPoly([
+          [4.6, 0.2 - rk * 0.22], [14.0, 0.2 - rk], [14.5, 2.2 * st - rk], [11.4, 3.9 * st - rk * 0.55], [5.8, 3.9 * st - rk * 0.2]
+        ], p.fore);
+        drawPoly([[1.6, 0.2], [5.2, 0.2 - rk * 0.2], [4.0, 2.0 * st - rk * 0.1], [0.4, 2.0 * st]], p.blk1);
+        drawPoly([[0.4, 2.0 * st], [4.0, 2.0 * st - rk * 0.1], [3.0, 3.9 * st - rk * 0.1], [-0.6, 3.9 * st]], p.blk2);
+        // Asics Tiger Stripes: two angled diagonal bars + two spaced crossbars
+        drawSeg(-2.2, -3.6, 1.2, 0.1, 1.85, 1.65, p.st);
+        drawSeg(1.2, -3.7, 4.6, 0.1 - rk * 0.15, 1.85, 1.65, p.st);
+        drawSeg(-3.4, -2.3, 7.6, -1.1 - rk * 0.45, 1.55, 1.25, p.st);
+        drawSeg(-2.6, -0.8, 8.2, -2.5 - rk * 0.55, 1.45, 1.15, p.st);
+        drawPoly([[-4.8, 3.45 * st], [11.8, 3.45 * st - rk * 0.55], [12.2, 4.25 * st - rk * 0.55], [-4.6, 4.25 * st]], '#14171a');
+
       } else {
+        // ADIDAS ADIOS PRO 4 — Bold 3-Stripes + deep iron-grey adios_silver
         const p = {
-          asics_red:   { l: '#ff5242', m: '#d93629', s: '#a32016', k: '#6b3fa0', b: '#181c22' },
-          asics_white: { l: '#f7f9fb', m: '#dfe5ec', s: '#bcc6d1', k: '#3133bd', b: '#181c22' },
-          asics_green: { l: '#42f074', m: '#24c754', s: '#16963d', k: '#181c22', b: '#0f3d21' }
+          adios_cyan:   { up: '#0082bd', mid: '#006ca3', st: '#e8edf2', accent: '#ff3b30', collar: '#004f7a', out: '#14171a' },
+          adios_silver: { up: '#5a626b', mid: '#485059', st: '#ff4226', accent: '#ff4226', collar: '#343b42', out: '#111418' },
+          adios_white:  { up: '#f5f7f9', mid: '#ece8de', st: '#111418', accent: '#111418', collar: '#e60012', out: '#14171a' }
         }[shoeId];
-        drawFacetedShoe({
-          upperLight: p.l, upperMid: p.m, upperShade: p.s,
-          stripe: p.b, collar: p.k, collarShade: p.s,
-          laceTag: p.m, midLight: '#f2efe6', midMid: p.k, midShade: '#c4beae', sole: '#14171c'
-        });
+        drawPoly([
+          [-6.0, -4.8], [-2.6, -4.0], [2.0, -4.3], [12.2, -1.5 - rk * 0.85], [14.2, 0.2 - rk], [-6.4, 0.2]
+        ], p.up);
+        drawPoly([[-6.0, -4.8], [-3.0, -4.1], [-2.6, -2.3], [-5.7, -2.8]], p.collar);
+        drawPoly([
+          [-6.4, 0.2], [14.2, 0.2 - rk], [14.6, 2.0 * st - rk], [11.6, 3.95 * st - rk * 0.55],
+          [-5.0, 4.0 * st], [-7.4, 1.3 * st]
+        ], p.mid);
+        drawSeg(-0.6, -3.5, 2.6, 2.9 * st, 2.35, 2.0, p.st);
+        drawSeg(2.8, -3.2 - rk * 0.1, 6.0, 2.85 * st - rk * 0.2, 2.35, 2.0, p.st);
+        drawSeg(6.1, -2.6 - rk * 0.3, 9.2, 2.8 * st - rk * 0.42, 2.35, 2.0, p.st);
+        drawPoly([[1.4, 0.2], [4.0, 0.2 - rk * 0.1], [3.4, 1.35 * st - rk * 0.1], [0.9, 1.35 * st]], p.accent);
+        drawPoly([[4.8, 0.2 - rk * 0.2], [7.4, 0.2 - rk * 0.32], [6.8, 1.35 * st - rk * 0.32], [4.3, 1.35 * st - rk * 0.2]], p.accent);
+        drawPoly([[-5.0, 3.45 * st], [12.0, 3.45 * st - rk * 0.55], [12.4, 4.25 * st - rk * 0.55], [-4.8, 4.25 * st]], p.out);
       }
-
       ctx.restore();
     }
 
